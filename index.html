@@ -37,6 +37,9 @@ header .sp{flex:1}
 main{max-width:980px;margin:0 auto;padding:16px 14px 40px}
 nav.tabs{position:sticky;top:var(--hh,60px);z-index:19;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(15,23,42,.05);display:grid;grid-template-columns:repeat(4,1fr);padding:2px 4px}
 nav.tabs::-webkit-scrollbar{display:none}
+.hidden#sendQ{display:none}
+#sendQ{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;background:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(15,23,42,.35);padding:14px;border:2px solid var(--ok);max-width:520px;margin:0 auto}
+#sendQ .bar{height:6px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin:8px 0 10px}#sendQ .bar i{display:block;height:100%;background:var(--ok)}
 .pk{position:relative}.pk select{display:none}.pk ul{position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18);max-height:260px;overflow:auto;margin:4px 0 0;padding:4px;list-style:none}
 .pk li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}.pk li:hover,.pk li.on{background:#eef2ff}.pk li small{color:var(--muted);margin-left:6px}.pk li.none{color:var(--muted);cursor:default;background:none}
 nav.tabs button{min-width:0;background:none;border:0;border-bottom:3px solid transparent;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer;font-weight:700;white-space:nowrap}
@@ -159,6 +162,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 <nav class="tabs hidden" id="tabs"></nav>
 <main id="main"><div class="empty">Loading…</div></main>
 <div id="modalRoot"></div>
+<div id="sendQ" class="hidden"></div>
 <div id="toast" class="hidden"></div>
 <div id="scanner" class="hidden">
   <div class="sh"><div class="grow"><div style="font-weight:700" id="scanTitle">Scan</div><div class="small" style="opacity:.7" id="scanCount"></div></div><button class="iconbtn" onclick="closeScanner()">Done</button></div>
@@ -415,6 +419,34 @@ function render(){
   if(V.view==='print') document.querySelectorAll('[data-qr]').forEach(el=>qrInto(el, el.dataset.qr, 150));
 }
 
+/* =================== SEND ONE BY ONE (WhatsApp queue) =================== */
+// items: [{id, name, phone, msg}] · key: where "sent" ticks are kept
+function qSent(key){ try{ return JSON.parse(localStorage.getItem('mm_sent_'+key)||'[]'); }catch(e){ return []; } }
+function qMark(key,id){ const l=qSent(key); if(!l.includes(id)){ l.push(id); localStorage.setItem('mm_sent_'+key, JSON.stringify(l)); } }
+let SQ=null;
+function startQueue(title, key, items){
+  items=items.filter(x=>x.phone); if(!items.length){ toast('Nobody with a phone number','err'); return; }
+  const sent=qSent(key); const rest=items.filter(x=>!sent.includes(x.id));
+  SQ={title, key, items: rest.length?rest:items, i:0};
+  try{ sessionStorage.setItem('mm_sq', JSON.stringify(SQ)); }catch(e){}
+  closeModal(); drawQueue();
+}
+function drawQueue(){
+  const el=$('#sendQ'); if(!SQ){ el.classList.add('hidden'); return; }
+  const n=SQ.items.length, it=SQ.items[SQ.i];
+  if(!it){ el.innerHTML=`<div class="row between"><b>✅ Done — sent to all ${n}</b><button class="btn sm ghost" onclick="stopQueue()">Close</button></div>`; el.classList.remove('hidden'); return; }
+  el.innerHTML=`<div class="row between"><div class="small muted">${esc(SQ.title)}</div><button class="btn sm ghost" onclick="stopQueue()">✕ Stop</button></div>
+    <div class="nm" style="font-size:17px;margin-top:4px">Next: <b>${esc(it.name)}</b> <span class="small muted">(${SQ.i+1} of ${n})</span></div>
+    <div class="bar"><i style="width:${Math.round(SQ.i/n*100)}%"></i></div>
+    <div class="row" style="gap:8px"><a class="btn ok big grow" target="_blank" href="${waLink(it.phone,it.msg)}" onclick="qNext(true)">📲 Send on WhatsApp</a><button class="btn ghost" onclick="qNext(false)">Skip</button></div>`;
+  el.classList.remove('hidden');
+}
+function qNext(sent){ if(!SQ) return; const it=SQ.items[SQ.i]; if(sent&&it) qMark(SQ.key,it.id); SQ.i++; try{ sessionStorage.setItem('mm_sq', JSON.stringify(SQ)); }catch(e){}
+  setTimeout(()=>{ drawQueue(); if(V&&['absent'].includes(V.view)) render(); },300); }
+function stopQueue(){ SQ=null; try{ sessionStorage.removeItem('mm_sq'); }catch(e){} drawQueue(); render(); }
+try{ const q=JSON.parse(sessionStorage.getItem('mm_sq')||'null'); if(q){ SQ=q; setTimeout(drawQueue,500); } }catch(e){}
+function resetSent(key){ localStorage.removeItem('mm_sent_'+key); render(); }
+
 /* =================== MEETING RECAP =================== */
 function recapBox(s){
   return `<div class="card" id="recap"><h3>📝 Meeting recap</h3><div class="sub">What happened in the meeting — it is added to the "we missed you" WhatsApp message for everyone who was absent.</div>
@@ -449,16 +481,23 @@ function vAbsent(){
     return {m, exc:here[m.ID]==='Excused', streak, seen:seen?seen.Date:''};
   }).sort((a,b)=>a.exc!==b.exc?(a.exc?1:-1):b.streak-a.streak||a.m.Name.localeCompare(b.m.Name));
   const abs=rows.filter(r=>!r.exc).length;
-  const msg=m=>missedMsg(m, sel);
+  const msg=m=>missedMsg(m, sel); const sentA=qSent('abs_'+sel.ID);
   return `<h2>Absent on Sunday</h2>
   <div class="card"><label class="f">Meeting</label><select class="in" onchange="V.absSid=this.value;render()">${suns.map(x=>`<option value="${x.ID}" ${x.ID===sel.ID?'selected':''}>${fmtD(x.Date)}</option>`).join('')}</select>
     <div class="grid g2 mt12"><div class="card kpi mb0"><div class="l">Absent</div><div class="v" style="color:var(--err)">${abs}</div></div><div class="card kpi mb0"><div class="l">Attended</div><div class="v">${mem.length-rows.length} <span class="small muted">/ ${mem.length}</span></div></div></div>
-    <button class="btn ghost block mt12" onclick="copyAbsent('${sel.ID}')">📋 Copy the list</button></div>
+    ${abs?`<button class="btn ok block big mt12" onclick="sendAbsent('${sel.ID}')">📲 Send one by one (${rows.filter(r=>!r.exc&&r.m.Phone&&!sentA.includes(r.m.ID)).length} left)</button>`:''}
+    ${sentA.length?`<div class="small muted mt8" style="text-align:center">Sent to ${sentA.length} · <a href="#" onclick="resetSent('abs_${sel.ID}');return false">reset</a></div>`:''}
+    <button class="btn ghost block mt8" onclick="copyAbsent('${sel.ID}')">📋 Copy the list</button></div>
   ${recapBox(sel)}
-  <div class="card"><div class="list">${rows.map(r=>`<div class="it" style="cursor:default${r.streak>=3&&!r.exc?';background:#fef2f2':''}">${avatar(r.m)}<div class="grow"><div class="nm">${esc(r.m.Name)} ${r.exc?'<span class="pill p-Pending">Excused</span>':''}</div>
+  <div class="card"><div class="list">${rows.map(r=>`<div class="it" style="cursor:default${r.streak>=3&&!r.exc?';background:#fef2f2':''}">${avatar(r.m)}<div class="grow"><div class="nm">${esc(r.m.Name)} ${r.exc?'<span class="pill p-Pending">Excused</span>':''}${sentA.includes(r.m.ID)?' <span class="small" style="color:var(--ok);font-weight:700">✓ sent</span>':''}</div>
     <div class="sub">${r.exc?'':`<b style="color:${r.streak>=3?'var(--err)':'inherit'}">${r.streak} Sunday${r.streak>1?'s':''} in a row</b> · `}Last attended: ${r.seen?fmtD(r.seen,false):'never'}</div>
     <div class="sub">${esc(split(r.m.Teams).join(', '))}</div></div>
     ${r.m.Phone?`<div class="row" style="gap:6px"><a class="btn sm ghost" href="tel:${esc(String(r.m.Phone).replace(/[^\d+]/g,''))}">📞</a><a class="btn sm ok" target="_blank" href="${waLink(r.m.Phone,msg(r.m))}">WhatsApp</a></div>`:''}</div>`).join('')||'<div class="empty">Everyone attended 🎉</div>'}</div></div>`;
+}
+function sendAbsent(sid){
+  const sel=S.sessions.find(x=>x.ID===sid); const by={}; S.attendance.filter(a=>a.SessionID===sid).forEach(a=>by[a.MemberID]=a.Status||'Present');
+  const l=S.members.filter(m=>m.Status!=='Inactive'&&m.Name&&String(m.JoinDate||'').slice(0,10)<=sel.Date&&!['Present','Late','Excused'].includes(by[m.ID])).sort((a,b)=>a.Name.localeCompare(b.Name));
+  startQueue('We missed you · Sunday '+fmtD(sel.Date,false), 'abs_'+sid, l.map(m=>({id:m.ID, name:m.Name, phone:m.Phone, msg:missedMsg(m, sel)})));
 }
 function copyAbsent(sid){ const s=S.sessions.find(x=>x.ID===sid); const by={}; S.attendance.filter(a=>a.SessionID===sid).forEach(a=>by[a.MemberID]=a.Status||'Present');
   const l=S.members.filter(m=>m.Status!=='Inactive'&&m.Name&&(m.JoinDate||'').slice(0,10)<=s.Date&&!['Present','Late'].includes(by[m.ID]));
@@ -955,7 +994,7 @@ async function missionSession(id){
   closeModal(); go('session',{sessionId:s.ID});
 }
 /* ---- confirmation message before a mission, to the team going ---- */
-function confSent(mid){ try{ return JSON.parse(localStorage.getItem('mm_conf_'+mid)||'[]'); }catch(e){ return []; } }
+function confSent(mid){ let a=[]; try{ a=JSON.parse(localStorage.getItem('mm_conf_'+mid)||'[]'); }catch(e){} return Array.from(new Set(a.concat(qSent('conf_'+mid)))); }
 function confNote(mid){ try{ return localStorage.getItem('mm_confnote_'+mid)||''; }catch(e){ return ''; } }
 function confDetails(m){
   const c=missionContact(m), note=confNote(m.ID);
@@ -975,8 +1014,16 @@ function confirmMission(id){
   <div class="list mt12">${sg.map(({x,mem})=>{ const done=sent.includes(mem.ID);
     return `<div class="it" style="cursor:default${done?';opacity:.6':''}">${avatar(mem)}<div class="grow"><div class="nm">${esc(mem.Name)}</div><div class="sub">${[esc(x.Team||''), done?'<b style="color:var(--ok)">✓ sent</b>':''].filter(Boolean).join(' · ')}</div></div>
     ${mem.Phone?`<a class="btn sm ${done?'ghost':'ok'}" target="_blank" href="${waLink(mem.Phone,confMsg(m,mem,x.Team))}" onclick="confMark('${id}','${mem.ID}')">${done?'Send again':'WhatsApp'}</a>`:'<span class="sub">no phone</span>'}</div>`; }).join('')||'<div class="empty">No confirmed servants yet</div>'}</div>
-  ${sg.length?`<button class="btn ghost block mt12" onclick="copyConfGroup('${id}')">📋 Copy one message for the WhatsApp group</button>`:''}
+  ${sg.length?`<button class="btn ok block big mt12" onclick="sendConf('${id}')">📲 Send one by one</button>`:''}
+  ${sg.length?`<button class="btn ghost block mt8" onclick="copyConfGroup('${id}')">📋 Copy one message for the WhatsApp group</button>`:''}
   <button class="btn block mt8" onclick="openMission('${id}')">← Back to mission</button>`);
+}
+function sendConf(id){
+  const m=S.missions.find(x=>x.ID===id);
+  const sg=S.signups.filter(x=>x.MissionID===id&&APPROVED.includes(x.Status)).map(x=>({x, mem:S.members.find(y=>y.ID===x.MemberID)})).filter(o=>o.mem).sort((a,b)=>a.mem.Name.localeCompare(b.mem.Name));
+  const done=confSent(id); const items=sg.filter(o=>!done.includes(o.mem.ID)).map(o=>({id:o.mem.ID, name:o.mem.Name, phone:o.mem.Phone, msg:confMsg(m,o.mem,o.x.Team)}));
+  if(!items.length){ toast('Already sent to everyone ✓','ok'); return; }
+  startQueue('Confirmation · '+m.Title, 'conf_'+id, items);
 }
 function confMark(mid, memId){ const l=confSent(mid); if(!l.includes(memId)) l.push(memId); localStorage.setItem('mm_conf_'+mid, JSON.stringify(l)); setTimeout(()=>confirmMission(mid),400); }
 function copyConfGroup(id){
