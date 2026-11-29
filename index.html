@@ -553,14 +553,17 @@ function vDash(){
     </div>
   </div>`;
 }
+const SESS_P={};
 async function quickSession(type){
   const t=todayStr();
   let s = S.sessions.find(x=>x.Type===type && x.Date===t);
   if(s){ go('session',{sessionId:s.ID}); openScanner(); return; }
   // open the camera right away while the session is created in the background
   V.sessionId=null; openScanner(type);
-  try{ s = await api('saveSession',{Type:type, Date:t, StartTime:'', Title:''}); S.sessions.push(s); V.sessionId=s.ID; const open=scanOpen; const pre=preScans.slice(); go('session',{sessionId:s.ID}); if(open){ $('#scanner').classList.remove('hidden'); preScans=pre; scanCount(); flushPre(); } }
-  catch(e){ toast(e.message||'Could not create the session','err'); closeScanner(); }
+  const k=type+'|'+t;
+  try{ if(!SESS_P[k]) SESS_P[k]=api('saveSession',{Type:type, Date:t, StartTime:'', Title:''});
+    s = await SESS_P[k]; if(!S.sessions.some(x=>x.ID===s.ID)) S.sessions.push(s); V.sessionId=s.ID; const open=scanOpen; const pre=preScans.slice(); go('session',{sessionId:s.ID}); if(open){ $('#scanner').classList.remove('hidden'); preScans=pre; scanCount(); flushPre(); } }
+  catch(e){ delete SESS_P[k]; toast(e.message||'Could not create the session','err'); closeScanner(); }
 }
 
 /* =================== MEMBERS =================== */
@@ -795,13 +798,40 @@ async function onScanText(text){
   clearTimeout(res._h); res._h=setTimeout(()=>{res.className=''; res.textContent='Ready for next…';}, 1500);
 }
 let nativeLoop=null;
+/* camera choice: Samsung & others often give the ultra-wide lens for "environment", which can't focus up close */
+const CAM={list:[], cur:null};
+async function camList(){
+  try{ const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput');
+    const back=d.filter(x=>/back|rear|environment|خلف/i.test(x.label)); const l=(back.length?back:d);
+    const num=x=>{ const m=String(x.label).match(/(\d+)/); return m?+m[1]:99; };
+    CAM.list=l.slice().sort((a,b)=>num(a)-num(b)); }catch(e){ CAM.list=[]; }
+  return CAM.list;
+}
+async function camConstraints(){
+  const base={width:{ideal:1280}, height:{ideal:720}};
+  let saved=null; try{ saved=localStorage.getItem('mm_cam'); }catch(e){}
+  let l=await camList();
+  if(l.length&&!l[0].label){ // first time: labels hidden until camera permission → ask once, then read them
+    try{ const t=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); t.getTracks().forEach(x=>x.stop()); l=await camList(); }catch(e){} }
+  const pick = (saved&&l.find(x=>x.deviceId===saved)) || (l.length&&l[0].label ? l[0] : null);
+  return pick&&pick.deviceId ? Object.assign({deviceId:{exact:pick.deviceId}}, base) : Object.assign({facingMode:{ideal:'environment'}}, base);
+}
+function camBtn(){ let b=$('#camSw'); if(CAM.list.length<2){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement('button'); b.id='camSw'; b.className='iconbtn'; b.textContent='🔄 Camera'; b.onclick=switchCam; $('#scanner .sh').insertBefore(b, $('#scanner .sh .iconbtn')); } }
+async function switchCam(){
+  if(!CAM.list.length) return; const i=CAM.list.findIndex(x=>x.deviceId===CAM.cur); const nx=CAM.list[(i+1)%CAM.list.length];
+  try{ localStorage.setItem('mm_cam', nx.deviceId); }catch(e){}
+  const keep=V.sessionId; await stopCam(); scanOpen=true; await openScanner(); V.sessionId=keep;
+  toast('Camera '+((CAM.list.indexOf(nx))+1)+' of '+CAM.list.length,'ok');
+}
 async function startNative(){
   // fastest path: the phone's built-in QR detector (Android Chrome)
   if(!('BarcodeDetector' in window)) return false;
   try{ const f=await BarcodeDetector.getSupportedFormats(); if(!f.includes('qr_code')) return false; }catch(e){ return false; }
   const det=new BarcodeDetector({formats:['qr_code']});
-  const stream=await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}}});
-  try{ const tr=stream.getVideoTracks()[0], c=tr.getCapabilities?tr.getCapabilities():{}; if(c.focusMode&&c.focusMode.includes('continuous')) await tr.applyConstraints({advanced:[{focusMode:'continuous'}]}); }catch(e){}
+  const stream=await navigator.mediaDevices.getUserMedia({audio:false, video:await camConstraints()});
+  try{ const tr=stream.getVideoTracks()[0], c=tr.getCapabilities?tr.getCapabilities():{}; CAM.cur=(tr.getSettings&&tr.getSettings().deviceId)||CAM.cur; if(c.focusMode&&c.focusMode.includes('continuous')) await tr.applyConstraints({advanced:[{focusMode:'continuous'}]}); }catch(e){}
+  camBtn();
   const v=document.createElement('video'); v.setAttribute('playsinline',''); v.muted=true; v.srcObject=stream; v.style.cssText='width:100%;display:block;border-radius:12px';
   if(!scanOpen){ stream.getTracks().forEach(t=>t.stop()); return true; }
   $('#reader').innerHTML=''; $('#reader').appendChild(v); await v.play();
@@ -817,11 +847,13 @@ async function openScanner(){
   try{
     if(await startNative()) return;
     scanner = new Html5Qrcode('reader',{verbose:false, formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE], experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
-    await scanner.start({facingMode:'environment'}, {fps:25, disableFlip:true, qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*0.85);return {width:s,height:s};}, aspectRatio:1,
-      videoConstraints:{facingMode:'environment', width:{ideal:1280}, height:{ideal:720}}}, text=>onScanText(text), ()=>{});
+    const vc=await camConstraints(); camBtn();
+    await scanner.start(vc.deviceId?{deviceId:vc.deviceId}:{facingMode:'environment'}, {fps:25, disableFlip:true, qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*0.85);return {width:s,height:s};}, aspectRatio:1,
+      videoConstraints:vc}, text=>onScanText(text), ()=>{});
   }catch(e){ res.className='err'; res.textContent='Camera error: '+(e.message||e)+' — allow camera access'; }
 }
-async function closeScanner(){ try{ if(nativeLoop){ nativeLoop.on=false; nativeLoop.stream.getTracks().forEach(t=>t.stop()); $('#reader').innerHTML=''; } }catch(e){} nativeLoop=null; try{ if(scanner){ await scanner.stop(); scanner.clear(); } }catch(e){} scanner=null; preScans=[]; scanOpen=false; $('#scanner').classList.add('hidden'); render(); }
+async function stopCam(){ try{ if(nativeLoop){ nativeLoop.on=false; nativeLoop.stream.getTracks().forEach(t=>t.stop()); $('#reader').innerHTML=''; } }catch(e){} nativeLoop=null; try{ if(scanner){ await scanner.stop(); scanner.clear(); } }catch(e){} scanner=null; }
+async function closeScanner(){ await stopCam(); preScans=[]; scanOpen=false; $('#scanner').classList.add('hidden'); render(); }
 
 /* =================== MISSIONS =================== */
 function missionCoords(m){ const b=(S.bookings||[]).find(x=>x.MissionID===m.ID); try{ return JSON.parse(b&&b.Coordinators||'[]'); }catch(e){ return []; } }
