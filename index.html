@@ -885,7 +885,7 @@ function decisionWa(mem, m, status, reason){
   const f=(mem.Name||'').split(' ')[0];
   const t= status==='Declined' ? (reason ? `Hi ${f} 👋 thank you for signing up for ${m.Title} 🙏\nSorry, we can't confirm you this time:\n${reason}\n\nWe hope to count on you in the next mission 🤍`
       : `Hi ${f} 👋 thank you for signing up for ${m.Title} 🙏 This time the team is complete — we'll count on you in the next mission!`)
-    : `Hi ${f} 👋 you're confirmed for ${m.Title} ✅\n📅 ${fmtD(m.Date)}${m.Location?'\n📍 '+m.Location:''}\n\nDetails: ${joinUrl()}`;
+    : `Hi ${f} 👋 you're confirmed for ${m.Title} ✅\n📅 ${fmtD(m.Date)}${m.Location?'\n📍 '+m.Location:''}${reason?'\n\n'+reason:''}\n\nDetails: ${joinUrl()}`;
   return waLink(mem.Phone, t);
 }
 /* ---- Sunday-meeting check on sign-up requests ---- */
@@ -900,34 +900,37 @@ function sunStat(memId){
 function sunBadge(st){ if(!st||!st.flag) return ''; return `<div class="small" style="color:var(--err);font-weight:700">⚠️ Sunday meeting: missed ${st.missed} of last ${st.of}${st.streak>=2?` (last ${st.streak} in a row)`:''}</div>`; }
 function sunReason(st){ return st&&st.flag?`You haven't been coming to the Sunday meeting lately (missed ${st.missed} of the last ${st.of}). Being with us on Sundays is required to join missions 🙏`:''; }
 let DECL=null;
-function declineForm(mid, memId, lead){
+function declineForm(mid, memId, lead){ decideForm(mid, memId, lead, 'Declined'); }
+function confirmForm(mid, memId, lead){ decideForm(mid, memId, lead, 'Confirmed'); }
+function decideForm(mid, memId, lead, status){
   const m=lead?PAPPR.find(x=>x.ID===mid):S.missions.find(x=>x.ID===mid);
   const p=lead?m.people.find(x=>x.MemberID===memId):S.members.find(x=>x.ID===memId);
-  const st=lead?p.Sun:sunStat(memId);
-  DECL={mid,memId,lead,m,mem:{Name:p.Name,Phone:p.Phone}};
-  const html=`${mhead('Decline · '+esc(p.Name))}
+  const st=lead?p.Sun:sunStat(memId), dec=status==='Declined';
+  DECL={mid,memId,lead,m,status,mem:{Name:p.Name,Phone:p.Phone}};
+  const html=`${mhead((dec?'Decline · ':'Confirm · ')+esc(p.Name))}
     <div class="sub">${esc(m.Title)} · ${fmtD(m.Date,false)}</div>${sunBadge(st)}
-    <label class="f mt12">Reason (written to the servant before sending)</label>
-    <textarea class="in" id="declReason" rows="4" dir="auto" oninput="declPreview()" placeholder="Leave empty → “this time the team is complete”">${esc(sunReason(st))}</textarea>
+    <label class="f mt12">${dec?'Reason (written to the servant before sending)':'Extra note (optional)'}</label>
+    <textarea class="in" id="declReason" rows="${dec?4:2}" dir="auto" oninput="declPreview()" placeholder="${dec?'Leave empty → “this time the team is complete”':'e.g. Meet at the church gate 7:30 AM'}">${dec?esc(sunReason(st)):''}</textarea>
     <div class="small muted mt8">Message preview</div><div id="declPrev" class="card mt8" style="white-space:pre-wrap;background:#f0fdf4;font-size:14px"></div>
-    ${p.Phone?`<button class="btn danger block big mt12" onclick="declineSend(this,true)">✕ Decline &amp; send on WhatsApp</button>`:''}
-    <button class="btn ghost block mt8" onclick="declineSend(this,false)">Decline without a message</button>`;
+    ${p.Phone?`<a id="decWa" class="btn ${dec?'danger':'ok'} block big mt12" target="_blank" href="#" onclick="decideDo(this)">${dec?'✕ Decline':'✓ Confirm'} &amp; send on WhatsApp</a>`:''}
+    <button class="btn ghost block mt8" onclick="decideDo(this,true)">${dec?'Decline':'Confirm'} without a message</button>`;
   if(lead){ $('#modalRoot').innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`; } else modal(html);
   declPreview();
 }
-function declText(){ const r=$('#declReason').value.trim(); const u=decisionWa(DECL.mem, DECL.m, 'Declined', r); return decodeURIComponent(u.split('text=')[1]); }
-function declPreview(){ $('#declPrev').textContent=declText(); }
-async function declineSend(b, wa){
-  const d=DECL, reason=$('#declReason').value.trim();
-  const link= wa ? decisionWa(d.mem, d.m, 'Declined', reason) : null;
-  if(link) window.open(link,'_blank');   // open first so the phone doesn't block it
-  if(d.lead){ PAPPR=await run(b,()=>api('decide',{key:ME.ID,MissionID:d.mid,MemberID:d.memId,Status:'Declined'},false)); closeModal(); renderJoin(); }
-  else { await setSignup(d.mid, d.memId, 'Declined'); closeModal(); render(); }
-  toast('Declined','ok');
+function declLink(){ return decisionWa(DECL.mem, DECL.m, DECL.status, $('#declReason').value.trim()); }
+function declPreview(){ const u=declLink(); $('#declPrev').textContent=decodeURIComponent(u.split('text=')[1]); const a=$('#decWa'); if(a) a.href=u; }
+// the WhatsApp button is a real link, so the phone opens WhatsApp straight away; we save the decision in the background
+async function decideDo(b, noMsg){
+  const d=DECL; if(!d) return; DECL=null;
+  try{
+    if(d.lead){ PAPPR=await api('decide',{key:ME.ID,MissionID:d.mid,MemberID:d.memId,Status:d.status},false); closeModal(); renderJoin(); }
+    else { await setSignup(d.mid, d.memId, d.status); if(noMsg) closeModal(); else closeModal(); render(); }
+    toast(d.status==='Confirmed'?'Confirmed ✓':'Declined','ok');
+  }catch(e){ toast(e.message||'Error','err'); }
 }
 
 function pendingList(){ const t=todayStr(); return S.signups.filter(x=>x.Status==='Pending').map(x=>({x, m:S.missions.find(y=>y.ID===x.MissionID), mem:S.members.find(y=>y.ID===x.MemberID)})).filter(o=>o.m&&o.mem&&(o.m.EndDate||o.m.Date)>=t).sort((a,b)=>a.m.Date<b.m.Date?-1:1); }
-async function quickDecide(mid, memId, status){ await setSignup(mid, memId, status); const m=S.missions.find(x=>x.ID===mid), mem=S.members.find(x=>x.ID===memId); if(mem&&mem.Phone&&confirm(`Send ${mem.Name.split(' ')[0]} a WhatsApp message?`)) window.open(decisionWa(mem,m,status),'_blank'); }
+function quickDecide(mid, memId, status){ return status==='Declined'?declineForm(mid,memId):confirmForm(mid,memId); }
 function missionRow(m){
   const c=sgCounts(m.ID), n=c.ok; const slots=Number(m.SlotsNeeded||0);
   return `<div class="card mission ${esc(m.Type)}" onclick="openMission('${m.ID}')" style="cursor:pointer;box-shadow:none;border:1px solid var(--line)">
@@ -1392,7 +1395,7 @@ function joinAppr(){
     return `<div class="card mission ${esc(m.Type)}"><div class="row between"><span class="tag">${esc(m.Type)}</span><span class="small"><b>${ok}</b>${m.SlotsNeeded?' / '+esc(m.SlotsNeeded):''} confirmed${pend?` · <b style="color:#854d0e">${pend} waiting</b>`:''}</span></div>
     <div class="nm mt8" style="font-size:16px;white-space:normal">${esc(m.Title)}</div><div class="sub">📅 ${fmtD(m.Date)}${m.Location?' · 📍 '+esc(m.Location):''}</div>
     <div class="list mt8">${m.people.slice().sort((a,b)=>(ord[a.Status]??1)-(ord[b.Status]??1)).map(p=>`<div class="it" style="cursor:default"><div class="grow"><div class="nm" style="white-space:normal">${esc(p.Name)}</div><div class="sub">${esc(p.Teams||'')}</div>${p.Status==='Pending'?sunBadge(p.Sun):''}</div>
-      ${p.Status==='Pending'?`<button class="btn sm ok" onclick="leadDecide('${m.ID}','${p.MemberID}','Confirmed',this)">✓</button><button class="btn sm danger" onclick="declineForm('${m.ID}','${p.MemberID}',true)">✕</button>`
+      ${p.Status==='Pending'?`<button class="btn sm ok" onclick="confirmForm('${m.ID}','${p.MemberID}',true)">✓</button><button class="btn sm danger" onclick="declineForm('${m.ID}','${p.MemberID}',true)">✕</button>`
         :`<span class="pill p-${p.Status}">${p.Status}</span>${p.Phone?`<a class="btn sm ghost" target="_blank" href="${decisionWa(p,m,p.Status)}">💬</a>`:''}`}</div>`).join('')||'<div class="sub">No requests yet.</div>'}</div></div>`; }).join('') || '<div class="card empty">No upcoming missions.</div>';
 }
 async function leadDecide(mid, memId, status, b){ PAPPR=await run(b,()=>api('decide',{key:ME.ID,MissionID:mid,MemberID:memId,Status:status},false)); renderJoin(); toast(status==='Confirmed'?'Confirmed ✓':'Declined','ok'); }
