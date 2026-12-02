@@ -63,6 +63,7 @@ function doPost(e) {
 function respond_(req) {
   let out;
   try { ensureAbsentTrigger_(); } catch (e) { Logger.log(e); }
+  try { calPurge_(); } catch (e) { Logger.log(e); }
   try { out = { ok: true, data: route_(req.action, req.data || {}, req.code) }; }
   catch (err) { out = { ok: false, error: String(err && err.message ? err.message : err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
@@ -133,7 +134,7 @@ function enableAutoSync() {
   ScriptApp.newTrigger('autoSync').timeBased().everyHours(1).create();
   Logger.log('Auto sync enabled (hourly).');
 }
-function autoSync() { try { withLock_(() => syncBookings()); } catch (e) { Logger.log(e); } }
+function autoSync() { try { calPurge_(); } catch (e) { Logger.log(e); } try { withLock_(() => syncBookings()); } catch (e) { Logger.log(e); } }
 
 /* ======================= SHEET HELPERS ======================= */
 let _ss = null; const _sh = {};
@@ -758,14 +759,34 @@ function missionTexts_(m) {
 }
 function calDelete_(id) {
   if (!id) return;
-  try { const ev = calendar_().getEventById(id); if (ev) ev.deleteEvent(); } catch (e) { Logger.log(e); }
+  try { const cal = CalendarApp.getCalendarsByName(settings_().CALENDAR_NAME || 'Marathon Missions')[0]; if (!cal) return; const ev = cal.getEventById(id); if (ev) ev.deleteEvent(); } catch (e) { Logger.log(e); }
 }
 function allEmails_() {
   return readTable_('Members').filter(m => m.Status !== 'Inactive' && m.Email).map(m => String(m.Email).trim().toLowerCase())
     .filter((e, i, a) => e && a.indexOf(e) === i);
 }
+/** Calendar is OFF unless the Settings sheet has  CALENDAR = on */
+function calOn_() { try { return String(settings_().CALENDAR || '').toLowerCase() === 'on'; } catch (e) { return false; } }
+/** One time: remove every mission event (and the Marathon calendar) and the daily reminder trigger. */
+function calPurge_() {
+  const pr = PropertiesService.getScriptProperties();
+  if (calOn_() || pr.getProperty('CAL_PURGED') === '1') return;
+  pr.setProperty('CAL_PURGED', '1');
+  try {
+    rows_('Missions').forEach(r => { if (r.obj.EventID) { const m = r.obj; m.EventID = ''; writeObj_('Missions', m, r.row); } });
+    const name = settings_().CALENDAR_NAME || 'Marathon Missions';
+    CalendarApp.getCalendarsByName(name).forEach(cal => {
+      const from = new Date(); from.setFullYear(from.getFullYear() - 1);
+      const to = new Date(); to.setFullYear(to.getFullYear() + 3);
+      cal.getEvents(from, to).forEach(ev => { try { ev.deleteEvent(); } catch (e) {} });
+      try { cal.deleteCalendar(); } catch (e) {}
+    });
+  } catch (e) { Logger.log('calPurge_ ' + e); }
+  try { ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'dailyReminder') ScriptApp.deleteTrigger(t); }); } catch (e) {}
+}
 /** Create / update the calendar event of a mission. */
 function calMission_(missionId) {
+  if (!calOn_()) return;
   try {
     const row = rows_('Missions').filter(r => r.obj.ID === missionId)[0];
     if (!row) return;
@@ -794,6 +815,7 @@ function calMission_(missionId) {
 }
 /** New email → add it to every upcoming mission. */
 function calAddGuest_(email) {
+  if (!calOn_()) return;
   try {
     email = String(email).trim().toLowerCase();
     readTable_('Missions').filter(m => m.Status !== 'Cancelled' && (m.EndDate || m.Date) >= today_()).forEach(m => {
