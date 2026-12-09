@@ -23,6 +23,7 @@ const SHEETS = {
   Bookings:   ['Key','Eparchy','Type','Date','EndDate','Contact','Phone','Status','MissionID','SyncedAt','Coordinators'],
   Library:    ['ID','Category','Title','Link','Note','AddedAt'],
   Announcements: ['ID','Text','Until','CreatedAt','By','Status','Images'],
+  Plan:       ['ID','Title','Date','Details','Team','CreatedAt'],
   Settings:   ['Key','Value']
 };
 
@@ -93,6 +94,12 @@ function route_(action, d, code) {
     setMissionCoord: d => { upsert_('Missions', r => r.ID === d.ID, { CoordName: d.name || '', CoordPhone: d.phone || '' }); calMission_(d.ID); return readTable_('Missions').filter(x => x.ID === d.ID)[0]; },
     setMemberPhoto: d => { const m = readTable_('Members').filter(x => x.ID === d.ID)[0]; if (!m) throw new Error('Member not found'); return savePhoto_(m, d.data); },
     saveAnnouncement: saveAnnouncement_,
+    savePlan: d => { const o = { Title: String(d.Title || '').trim(), Date: d.Date || '', Details: String(d.Details || ''), Team: String(d.Team || '') };
+      if (!o.Title) throw new Error('Write a title');
+      if (d.ID && readTable_('Plan').some(r => r.ID === d.ID)) upsert_('Plan', r => r.ID === d.ID, o);
+      else writeObj_('Plan', Object.assign({ ID: nextId_('Plan', 'P-', 3), CreatedAt: now_() }, o));
+      return readTable_('Plan'); },
+    deletePlan: d => { deleteWhere_('Plan', r => r.ID === d.ID); return readTable_('Plan'); },
     seenCancellations: () => { const sh = sh_('Cancellations'); const h = headers_('Cancellations'); const col = h.indexOf('Seen') + 1; const n = sh.getLastRow() - 1; if (n > 0 && col > 0) sh.getRange(2, col, n, 1).setValues(Array(n).fill(['1'])); return readTable_('Cancellations'); },
     reviewAnnouncement: d => { upsert_('Announcements', r => r.ID === d.ID, { Status: d.Status === 'Approved' ? 'Approved' : 'Rejected' }); return readTable_('Announcements'); }, deleteAnnouncement: d => deleteAnnouncement_(d.ID)
   };
@@ -235,7 +242,7 @@ function bootstrap_() {
     members: readTable_('Members'), teams: readTable_('Teams'),
     sessions: readTable_('Sessions'), attendance: readTable_('Attendance'),
     missions: readTable_('Missions'), signups: readTable_('Signups'), cancellations: readTable_('Cancellations'),
-    bookings: readTable_('Bookings'), announcements: readTable_('Announcements'), settings: st, serverTime: now_()
+    bookings: readTable_('Bookings'), announcements: readTable_('Announcements'), plan: readTable_('Plan'), settings: st, serverTime: now_()
   };
 }
 
@@ -418,7 +425,10 @@ function publicMissions_() {
     .sort((a, b) => a.Date < b.Date ? -1 : 1)
     .map(m => ({ ID: m.ID, Title: m.Title, Type: m.Type, Eparchy: m.Eparchy, Date: m.Date, EndDate: m.EndDate,
       Location: m.Location, SlotsNeeded: m.SlotsNeeded, Notes: m.Notes, Signed: c[m.ID] || 0 }));
-  return { missions, teams: readTable_('Teams').map(x => x.Name), serviceName: settings_().SERVICE_NAME, announcements: activeAnnouncements_() };
+  const st = settings_();
+  const plan = { title: st.PLAN_TITLE || '', note: st.PLAN_NOTE || '',
+    items: readTable_('Plan').filter(x => x.Title).sort((a, b) => (a.Date || '9') < (b.Date || '9') ? -1 : 1).map(x => ({ Title: x.Title, Date: x.Date, Details: x.Details, Team: x.Team })) };
+  return { missions, teams: readTable_('Teams').map(x => x.Name), serviceName: st.SERVICE_NAME, announcements: activeAnnouncements_(), plan: plan };
 }
 function lookupMember_(d) {
   const m = findMember_(d.key);
