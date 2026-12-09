@@ -162,7 +162,7 @@ img.av{object-fit:cover;background:#e5e7eb}
   <div><div class="t1" id="svcName">Marathon Members</div><div class="t2" id="hdrSub">Run to obtain · اركضوا لكي تنالوا</div></div>
   <div class="sp"></div>
   <span id="netBadge" class="badge hidden" style="background:#fbbf24;color:#000"></span>
-  <button class="iconbtn hidden" id="refreshBtn" onclick="reload(true)">↻</button>
+  <button class="iconbtn hidden" id="refreshBtn" onclick="checkAppUpdate().then(u=>{ if(!u) reload(true); })">↻</button>
 </header>
 <nav class="tabs hidden" id="tabs"></nav>
 <main id="main"><div class="empty">Loading…</div></main>
@@ -177,6 +177,16 @@ img.av{object-fit:cover;background:#e5e7eb}
 
 <script>
 /* =================== CORE =================== */
+const APP_V = '2026-12-09b';
+// get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
+async function checkAppUpdate(){
+  try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
+    const m=t.match(/const APP_V = '([^']+)'/);
+    if(m&&m[1]!==APP_V){ const u=new URL(location.href); u.searchParams.set('v',m[1]); location.replace(u.toString()); return true; } }catch(e){}
+  return false;
+}
+setTimeout(checkAppUpdate, 1500);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkAppUpdate(); });
 const API = (window.MM_CONFIG||{}).API_URL || '';
 const Q = new URLSearchParams(location.search);
 let CODE = localStorage.getItem('mm_code') || '';
