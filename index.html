@@ -47,9 +47,9 @@ nav.tabs::-webkit-scrollbar{display:none}
 .pk{position:relative}.pk select{display:none}.pk ul{position:absolute;left:0;right:0;top:100%;z-index:60;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18);max-height:260px;overflow:auto;margin:4px 0 0;padding:4px;list-style:none}
 .pk li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}.pk li:hover,.pk li.on{background:#eef2ff}.pk li small{color:var(--muted);margin-left:6px}.pk li.none{color:var(--muted);cursor:default;background:none}
 nav.tabs button{min-width:0;background:none;border:0;border-bottom:3px solid transparent;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer;font-weight:700;white-space:nowrap}
-nav.tabs button .ic,.jtabs button .ic{display:flex;align-items:center;justify-content:center;width:46px;height:28px;border-radius:99px;transition:background .2s,color .2s;line-height:1}
-nav.tabs button.on .ic,.jtabs button.on .ic{background:rgba(242,106,16,.16);color:var(--accent)}
-nav.tabs button.on{color:var(--accent);border-bottom-color:transparent}
+nav.tabs button .ic,.jtabs button .ic{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;line-height:1;opacity:.82;transition:transform .15s,box-shadow .15s,opacity .15s}
+nav.tabs button.on .ic,.jtabs button.on .ic{opacity:1;transform:scale(1.06);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+nav.tabs button.on{color:var(--ink);border-bottom-color:transparent;font-weight:800}
 @media(min-width:900px){nav.tabs{display:flex;justify-content:center}nav.tabs button{flex:0 0 auto;min-width:110px;flex-direction:row;gap:8px;font-size:14px;padding:14px 16px}}
 h2{font-family:'Bebas Neue',Inter,sans-serif;font-weight:400;font-size:28px;line-height:1;margin:6px 0 12px;letter-spacing:.6px}
 
@@ -135,7 +135,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .jtabs::-webkit-scrollbar{display:none}
 .jtabs button{flex:1 0 auto;min-width:76px;background:none;border:0;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 
-.jtabs button.on{color:var(--accent);border-bottom-color:transparent}
+.jtabs button.on{color:var(--ink);border-bottom-color:transparent;font-weight:800}
 .jtabs button .dot{display:inline-block;min-width:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:#fff;font-size:10px;line-height:16px;margin-left:2px}
 img.av{object-fit:cover;background:#e5e7eb}
 .me-av{position:relative;width:62px;height:62px;flex:none;cursor:pointer}
@@ -180,7 +180,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-09e';
+const APP_V = '2026-12-09f';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -441,12 +441,13 @@ const TI={
  appr:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
  post:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'
 };
-function tIco(k, fallback){ return TI[k]?`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${TI[k]}</svg>`:fallback; }
+const TC={dash:'#f26a10',members:'#141414',att:'#d71920',absent:'#5f5e5a',missions:'#f26a10',plan:'#141414',library:'#d71920',teams:'#5f5e5a',settings:'#f26a10',team:'#141414',appr:'#5f5e5a',post:'#f26a10'};
+function tIco(k, fallback){ return TI[k]?`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${TI[k]}</svg>`:fallback; }
 const TABS = [['dash','◎','Home'],['members','👥','Members'],['att','▣','Check-in'],['absent','🚫','Absent'],['missions','⚑','Missions'],['plan','🗺️','Plan'],['library','📚','Library'],['teams','◈','Teams'],['settings','⚙','Settings']];
 function go(v, extra={}){ Object.assign(V, {view:v}, extra); render(); window.scrollTo(0,0); }
 function render(){
   if(!S) return;
-  $('#tabs').innerHTML = TABS.map(([k,ic,l])=>`<button class="${(V.view===k||(V.view==='session'&&k==='att')||(V.view==='print'&&k==='members'))?'on':''}" onclick="go('${k}')"><span class="ic">${tIco(k,ic)}</span>${l}</button>`).join('');
+  $('#tabs').innerHTML = TABS.map(([k,ic,l])=>`<button class="${(V.view===k||(V.view==='session'&&k==='att')||(V.view==='print'&&k==='members'))?'on':''}" onclick="go('${k}')"><span class="ic" style="background:${TC[k]||'#141414'}">${tIco(k,ic)}</span>${l}</button>`).join('');
   const f = {dash:vDash, members:vMembers, att:vAttendance, session:vSession, missions:vMissions, teams:vTeams, settings:vSettings, print:vPrint, library:vLibrary, absent:vAbsent, plan:vPlan}[V.view] || vDash;
   $('#main').innerHTML = f();
   saveCache();
@@ -1423,7 +1424,7 @@ async function joinFind(f){ try{ const me=await run(f.querySelector('button'), (
 function renderJoin(){
   const mine={}; (ME.signups||[]).forEach(s=>mine[s.MissionID]=s);
   const tabs=[['missions','⚑','Missions'],['team','👥','My team'],['library','📚','Library']].concat(ME.IsApprover?[['appr','✅','Approvals']]:[]).concat(ME.IsAnnouncer?[['post','📣','Post']]:[]);
-  $('#main').innerHTML = `<nav class="jtabs">${tabs.map(([k,ic,l])=>`<button class="${JV===k?'on':''}" onclick="JV='${k}';renderJoin();window.scrollTo(0,0)"><span class="ic">${tIco(k==='missions'?'missions':k,ic)}</span>${l}</button>`).join('')}</nav>
+  $('#main').innerHTML = `<nav class="jtabs">${tabs.map(([k,ic,l])=>`<button class="${JV===k?'on':''}" onclick="JV='${k}';renderJoin();window.scrollTo(0,0)"><span class="ic" style="background:${TC[k]||'#141414'}">${tIco(k,ic)}</span>${l}</button>`).join('')}</nav>
   <div class="card"><div class="row" style="gap:14px;flex-wrap:nowrap">
     <div class="me-av" onclick="changeMyPhoto()" title="Change photo">${avatar(ME,'#141414')}<span class="cam">📷</span></div>
     <div class="grow"><div class="sub">Hello 👋</div><div class="nm" style="font-size:18px;white-space:normal">${esc(ME.Name)}</div><div class="sub">${esc(ME.ID)}${ME.Teams?' · '+esc(split(ME.Teams).join(', ')):''}</div>
