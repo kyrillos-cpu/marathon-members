@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d2a4a">
+<meta name="theme-color" content="#141414">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -17,25 +17,27 @@
 <script src="lib/qrcode.min.js"></script>
 <script src="lib/html5-qrcode.min.js"></script>
 <style>
+@font-face{font-family:'Bebas Neue';src:url(lib/bebas-neue.woff2) format('woff2');font-weight:400;font-display:swap}
 :root{
   --bg:#f4f5f8; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e5e7eb;
-  --brand:#0d2a4a; --accent:#f97316; --accent2:#fff7ed; --ok:#16a34a; --warn:#d97706; --err:#dc2626;
+  --brand:#141414; --accent:#f97316; --accent2:#fff7ed; --ok:#16a34a; --warn:#d97706; --err:#dc2626;
   --r:14px; --sh:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(bg-run.jpg) center 58%/min(118vw,760px) auto no-repeat;opacity:.13}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 a.btn{text-decoration:none}
 .hidden{display:none!important}
-header.top{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;padding:12px 16px calc(12px) ;display:flex;align-items:center;gap:10px}
+header.top{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;padding:10px 16px;border-bottom:3px solid var(--accent);display:flex;align-items:center;gap:10px}
 .logo{width:36px;height:36px;border-radius:10px;background:#fff url(icon-192.png) center/cover no-repeat;flex:none;font-size:0}
-header .t1{font-weight:700;font-size:16px;line-height:1.1}
-header .t2{font-size:12px;opacity:.7}
+header .t1{font-family:'Bebas Neue',Inter,sans-serif;font-weight:400;font-size:24px;line-height:1;letter-spacing:.6px}
+header .t2{font-size:11px;opacity:.85;color:#ffb37f;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
 header .sp{flex:1}
 .iconbtn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13px;font-weight:600}
 main{max-width:980px;margin:0 auto;padding:16px 14px 40px}
-nav.tabs{position:sticky;top:var(--hh,60px);z-index:19;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(15,23,42,.05);display:grid;grid-template-columns:repeat(5,1fr);padding:2px 4px}
+nav.tabs{position:sticky;top:var(--hh,60px);z-index:19;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(15,23,42,.05);display:grid;grid-template-columns:repeat(5,1fr);padding:2px 4px}
 nav.tabs::-webkit-scrollbar{display:none}
 .hidden#sendQ{display:none}
 #sendQ{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;background:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(15,23,42,.35);padding:14px;border:2px solid var(--ok);max-width:520px;margin:0 auto}
@@ -44,9 +46,12 @@ nav.tabs::-webkit-scrollbar{display:none}
 .pk li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}.pk li:hover,.pk li.on{background:#eef2ff}.pk li small{color:var(--muted);margin-left:6px}.pk li.none{color:var(--muted);cursor:default;background:none}
 nav.tabs button{min-width:0;background:none;border:0;border-bottom:3px solid transparent;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);cursor:pointer;font-weight:700;white-space:nowrap}
 nav.tabs button .ic{font-size:20px;line-height:1}
-nav.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);background:linear-gradient(to top,rgba(242,106,16,.10),transparent 70%)}
 @media(min-width:900px){nav.tabs{display:flex;justify-content:center}nav.tabs button{flex:0 0 auto;min-width:110px;flex-direction:row;gap:8px;font-size:14px;padding:14px 16px}nav.tabs button .ic{font-size:20px}}
-h2{font-size:20px;margin:4px 0 12px;letter-spacing:-.3px}
+h2{font-family:'Bebas Neue',Inter,sans-serif;font-weight:400;font-size:28px;line-height:1;margin:6px 0 12px;letter-spacing:.6px}
+
+.login h2::after{margin-left:auto;margin-right:auto}
+h2::after{content:'';display:block;width:46px;height:4px;border-radius:3px;background:var(--accent);margin-top:5px;transform:skewX(-20deg)}
 h3{font-size:15px;margin:0 0 10px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
@@ -123,11 +128,11 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .pcard{border:1.5px dashed #94a3b8;border-radius:14px;padding:12px;text-align:center;background:#fff;break-inside:avoid}
 .pcard .qrbox{padding:4px}
 /* servant page tabs (top) */
-.jtabs{position:sticky;top:var(--hh,60px);z-index:15;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.05);margin:-16px -14px 14px;padding:6px 8px 0;border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.jtabs{position:sticky;top:var(--hh,60px);z-index:15;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(15,23,42,.05);margin:-16px -14px 14px;padding:6px 8px 0;border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .jtabs::-webkit-scrollbar{display:none}
 .jtabs button{flex:1 0 auto;min-width:76px;background:none;border:0;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .jtabs button .ic{font-size:24px;line-height:1}
-.jtabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.jtabs button.on{color:var(--accent);border-bottom-color:var(--accent);background:linear-gradient(to top,rgba(242,106,16,.10),transparent 70%)}
 .jtabs button .dot{display:inline-block;min-width:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:#fff;font-size:10px;line-height:16px;margin-left:2px}
 img.av{object-fit:cover;background:#e5e7eb}
 .me-av{position:relative;width:62px;height:62px;flex:none;cursor:pointer}
@@ -154,7 +159,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 <body>
 <header class="top" id="hdr">
   <div class="logo">M</div>
-  <div><div class="t1" id="svcName">Marathon Members</div><div class="t2" id="hdrSub">Servants follow-up</div></div>
+  <div><div class="t1" id="svcName">Marathon Members</div><div class="t2" id="hdrSub">Run to obtain · اركضوا لكي تنالوا</div></div>
   <div class="sp"></div>
   <span id="netBadge" class="badge hidden" style="background:#fbbf24;color:#000"></span>
   <button class="iconbtn hidden" id="refreshBtn" onclick="reload(true)">↻</button>
@@ -1187,7 +1192,7 @@ function libHtml(lib, admin){
 }
 /* =================== NEXT PHASE PLAN =================== */
 function planTeams(x){ return split(x.Team||''); }
-function planTeamChips(x, onServant){ return planTeams(x).map(t=>`<span class="badge" style="background:${onServant?'#0d2a4a':teamColor(t)};color:#fff">${esc(t)}</span>`).join(' '); }
+function planTeamChips(x, onServant){ return planTeams(x).map(t=>`<span class="badge" style="background:${onServant?'#141414':teamColor(t)};color:#fff">${esc(t)}</span>`).join(' '); }
 function vPlan(){
   const st=S.settings||{}, items=(S.plan||[]).filter(x=>x.Title).slice().sort((a,b)=>(a.Date||'9')<(b.Date||'9')?-1:1);
   return `<h2>🗺️ Next phase plan</h2>
@@ -1222,10 +1227,10 @@ async function savePlanItem(id, f){
 async function delPlanItem(id,b){ if(!confirm('Delete this step?')) return; S.plan=await run(b,()=>api('deletePlan',{ID:id})); saveCache(); closeModal(); render(); }
 function joinPlan(){
   const p=PUB.plan; if(!p||(!p.items||!p.items.length)&&!p.title&&!p.note) return '';
-  return `<div class="card" style="border-left:4px solid #0d2a4a"><div class="tag" style="color:#0d2a4a">🗺️ Next phase plan</div>
+  return `<div class="card" style="border-left:4px solid #141414"><div class="tag" style="color:#141414">🗺️ Next phase plan</div>
     ${p.title?`<div class="nm mt8" style="font-size:17px;white-space:normal">${esc(p.title)}</div>`:''}
     ${p.note?`<div class="small mt8" style="white-space:pre-wrap">${esc(p.note)}</div>`:''}
-    <div class="list mt8">${(p.items||[]).map(x=>`<div class="it" style="cursor:default;align-items:flex-start"><div style="min-width:54px;text-align:center;font-weight:800;color:#0d2a4a;font-size:13px">${x.Date?fmtD(x.Date,false).replace(/^\w+, /,''):'•'}</div>
+    <div class="list mt8">${(p.items||[]).map(x=>`<div class="it" style="cursor:default;align-items:flex-start"><div style="min-width:54px;text-align:center;font-weight:800;color:#141414;font-size:13px">${x.Date?fmtD(x.Date,false).replace(/^\w+, /,''):'•'}</div>
       <div class="grow"><div class="nm" style="white-space:normal">${esc(x.Title)}</div>${planTeams(x).length?`<div class="mt8">👥 ${planTeamChips(x,true)}</div>`:''}${x.Details?`<div class="sub" style="white-space:pre-wrap">${esc(x.Details)}</div>`:''}</div></div>`).join('')}</div></div>`;
 }
 
@@ -1391,7 +1396,7 @@ function renderJoin(){
   const tabs=[['missions','⚑','Missions'],['team','👥','My team'],['library','📚','Library']].concat(ME.IsApprover?[['appr','✅','Approvals']]:[]).concat(ME.IsAnnouncer?[['post','📣','Post']]:[]);
   $('#main').innerHTML = `<nav class="jtabs">${tabs.map(([k,ic,l])=>`<button class="${JV===k?'on':''}" onclick="JV='${k}';renderJoin();window.scrollTo(0,0)"><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>
   <div class="card"><div class="row" style="gap:14px;flex-wrap:nowrap">
-    <div class="me-av" onclick="changeMyPhoto()" title="Change photo">${avatar(ME,'#0d2a4a')}<span class="cam">📷</span></div>
+    <div class="me-av" onclick="changeMyPhoto()" title="Change photo">${avatar(ME,'#141414')}<span class="cam">📷</span></div>
     <div class="grow"><div class="sub">Hello 👋</div><div class="nm" style="font-size:18px;white-space:normal">${esc(ME.Name)}</div><div class="sub">${esc(ME.ID)}${ME.Teams?' · '+esc(split(ME.Teams).join(', ')):''}</div>
       ${ME.Photo?'':'<div class="small mt8" style="color:var(--accent);font-weight:700;cursor:pointer" onclick="changeMyPhoto()">＋ Add your photo</div>'}</div>
     <div class="grid" style="gap:6px"><a class="btn sm ghost" href="?card=${encodeURIComponent(ME.ID)}">My QR</a><button class="btn sm ghost" onclick="localStorage.removeItem('mm_me');localStorage.removeItem('mm_join');ME=null;joinLogin()">Not me</button></div></div></div>
