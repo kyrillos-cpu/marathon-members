@@ -19,8 +19,8 @@
 <style>
 @font-face{font-family:'Bebas Neue';src:url(lib/bebas-neue.woff2) format('woff2');font-weight:400;font-display:swap}
 :root{
-  --bg:#f4f5f8; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e5e7eb;
-  --brand:#141414; --accent:#f97316; --accent2:#fff7ed; --ok:#16a34a; --warn:#d97706; --err:#dc2626;
+  --bg:#f6f4f1; --card:rgba(255,255,255,.66); --ink:#141414; --muted:#5f5f5f; --line:#e7e3de;
+  --brand:#141414; --accent:#f26a10; --accent2:#fff4ec; --red:#d71920; --ok:#16a34a; --warn:#d97706; --err:#dc2626;
   --r:14px; --sh:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -39,7 +39,7 @@ header .t2{font-size:11px;opacity:.85;color:#ffb37f;font-weight:700;letter-spaci
 header .sp{flex:1}
 .iconbtn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13px;font-weight:600}
 main{max-width:980px;margin:0 auto;padding:16px 14px 40px}
-nav.tabs{position:sticky;top:var(--hh,60px);z-index:19;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(15,23,42,.05);display:grid;grid-template-columns:repeat(5,1fr);padding:2px 4px}
+nav.tabs{position:sticky;top:var(--hh,60px);z-index:19;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(15,23,42,.05);display:grid;grid-template-columns:repeat(5,1fr);padding:2px 4px}
 nav.tabs::-webkit-scrollbar{display:none}
 .hidden#sendQ{display:none}
 #sendQ{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;background:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(15,23,42,.35);padding:14px;border:2px solid var(--ok);max-width:520px;margin:0 auto}
@@ -57,7 +57,7 @@ h2::after{content:'';display:block;width:46px;height:4px;border-radius:3px;backg
 h3{font-size:15px;margin:0 0 10px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.card{background:var(--card);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px}
 .grid{display:grid;gap:12px}
 .grid>*{min-width:0}
 html,body{overflow-x:clip}
@@ -130,7 +130,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .pcard{border:1.5px dashed #94a3b8;border-radius:14px;padding:12px;text-align:center;background:#fff;break-inside:avoid}
 .pcard .qrbox{padding:4px}
 /* servant page tabs (top) */
-.jtabs{position:sticky;top:var(--hh,60px);z-index:15;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(15,23,42,.05);margin:-16px -14px 14px;padding:6px 8px 0;border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.jtabs{position:sticky;top:var(--hh,60px);z-index:15;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:0 2px 8px rgba(15,23,42,.05);margin:-16px -14px 14px;padding:6px 8px 0;border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .jtabs::-webkit-scrollbar{display:none}
 .jtabs button{flex:1 0 auto;min-width:76px;background:none;border:0;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .jtabs button .ic{font-size:24px;line-height:1}
@@ -147,7 +147,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 .imgs.one{grid-template-columns:1fr}.imgs.one a{aspect-ratio:auto}.imgs.one img{max-height:420px;object-fit:contain;background:#111}
 .imgs .pv button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:99px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
 /* library */
-.lib-part{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:#fff;margin-bottom:10px}
+.lib-part{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:rgba(255,255,255,.6);margin-bottom:10px}
 .lib-part h3{display:flex;gap:8px;align-items:center;margin:0}
 .lib-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .lib-item:first-of-type{border-top:0}
@@ -179,7 +179,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-09c';
+const APP_V = '2026-12-09d';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
