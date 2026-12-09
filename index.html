@@ -24,8 +24,10 @@
   --r:14px; --sh:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(bg-run.jpg) center 58%/min(118vw,760px) auto no-repeat;opacity:.13}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(bg-run.jpg) center 58%/min(118vw,760px) auto no-repeat;opacity:.16}
+html{background:var(--bg)}
+body{background:transparent!important}
+html,body{margin:0;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 a.btn{text-decoration:none}
@@ -177,7 +179,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-09b';
+const APP_V = '2026-12-09c';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
