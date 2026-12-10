@@ -180,7 +180,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-09f';
+const APP_V = '2026-12-10a';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1403,7 +1403,7 @@ async function viewJoin(){
   $('#hdrSub').textContent='Mission sign-up';
   if(!ME) return joinLogin();
   let shown=false;
-  try{ const c=JSON.parse(localStorage.getItem('mm_join')||'null'); if(c&&c.me&&c.me.ID===ME.ID){ ME=c.me; PUB=c.pub; renderJoin(); shown=true; } }catch(e){}
+  try{ const c=JSON.parse(localStorage.getItem('mm_join')||'null'); if(c&&c.me&&c.me.ID===ME.ID){ ME=c.me; PUB=c.pub; renderJoin(); annPopup(); shown=true; } }catch(e){}
   if(!shown) $('#main').innerHTML='<div class="empty">Loading missions…</div>';
   try{
     let me, pub;
@@ -1412,7 +1412,7 @@ async function viewJoin(){
     ME=me; PUB=pub; localStorage.setItem('mm_me', JSON.stringify({ID:me.ID, Name:me.Name}));
     try{ localStorage.setItem('mm_join', JSON.stringify({me, pub})); }catch(e){}
     $('#svcName').textContent=pub.serviceName||'Marathon Members';
-    renderJoin();
+    renderJoin(); annPopup();
   }catch(e){ if(/find you|inactive|not found/i.test(e.message)){ localStorage.removeItem('mm_me'); ME=null; return joinLogin(e.message); } $('#main').innerHTML=`<div class="card empty">${esc(e.message)}<br><br><button class="btn" onclick="viewJoin()">Try again</button></div>`; }
 }
 function joinLogin(err){
@@ -1421,6 +1421,16 @@ function joinLogin(err){
   ${err?`<div class="small" style="color:var(--err);margin-top:6px">${esc(err)}</div>`:''}<button class="btn accent block big mt12">Continue</button></form></div>`;
 }
 async function joinFind(f){ try{ const me=await run(f.querySelector('button'), ()=>api('lookupMember',{key:f.k.value},false)); ME=me; localStorage.setItem('mm_me', JSON.stringify({ID:me.ID,Name:me.Name})); viewJoin(); }catch(e){} }
+function annPopup(){
+  const l=(PUB&&PUB.announcements)||[]; if(!l.length||$('#modalRoot').innerHTML.trim()) return;
+  let seen=[]; try{ seen=JSON.parse(localStorage.getItem('mm_ann_seen')||'[]'); }catch(e){}
+  const key=a=>a.ID||((a.CreatedAt||'')+'|'+(a.Text||'').slice(0,20));
+  const fresh=l.filter(a=>!seen.includes(key(a))); if(!fresh.length) return;
+  window._annSeen=()=>{ try{ localStorage.setItem('mm_ann_seen', JSON.stringify(seen.concat(fresh.map(key)).slice(-100))); }catch(e){} closeModal(); };
+  modal(`<div class="row between"><h3 class="mb0">📣 New announcement${fresh.length>1?'s':''}</h3></div>
+    ${fresh.map(a=>`<div class="card mt12" style="background:#fff7ed;border-left:4px solid var(--accent)"><div class="tag" style="color:#c2410c">${fmtD(a.CreatedAt,false)}</div><div class="mt8" style="white-space:pre-wrap;font-weight:500" dir="auto">${esc(a.Text||'')}</div>${imgGrid(a.Images)}</div>`).join('')}
+    <button class="btn accent block big mt12" onclick="_annSeen()">Got it 👍</button>`);
+}
 function renderJoin(){
   const mine={}; (ME.signups||[]).forEach(s=>mine[s.MissionID]=s);
   const tabs=[['missions','⚑','Missions'],['team','👥','My team'],['library','📚','Library']].concat(ME.IsApprover?[['appr','✅','Approvals']]:[]).concat(ME.IsAnnouncer?[['post','📣','Post']]:[]);
@@ -1430,8 +1440,8 @@ function renderJoin(){
     <div class="grow"><div class="sub">Hello 👋</div><div class="nm" style="font-size:18px;white-space:normal">${esc(ME.Name)}</div><div class="sub">${esc(ME.ID)}${ME.Teams?' · '+esc(split(ME.Teams).join(', ')):''}</div>
       ${ME.Photo?'':'<div class="small mt8" style="color:var(--accent);font-weight:700;cursor:pointer" onclick="changeMyPhoto()">＋ Add your photo</div>'}</div>
     <div class="grid" style="gap:6px"><a class="btn sm ghost" href="?card=${encodeURIComponent(ME.ID)}">My QR</a><button class="btn sm ghost" onclick="localStorage.removeItem('mm_me');localStorage.removeItem('mm_join');ME=null;joinLogin()">Not me</button></div></div></div>
-  ${JV==='missions' ? `${(PUB.announcements||[]).map(a=>`<div class="card" style="background:#fff7ed;border-left:4px solid var(--accent)"><div class="tag" style="color:#c2410c">📣 Announcement · ${fmtD(a.CreatedAt,false)}</div><div class="mt8" style="white-space:pre-wrap;font-weight:500">${esc(a.Text)}</div>${imgGrid(a.Images)}</div>`).join('')}
-  ${joinPlan()}` : ''}
+  ${(PUB.announcements||[]).map(a=>`<div class="card" style="background:#fff7ed;border-left:4px solid var(--accent)"><div class="tag" style="color:#c2410c">📣 Announcement · ${fmtD(a.CreatedAt,false)}</div><div class="mt8" style="white-space:pre-wrap;font-weight:500">${esc(a.Text)}</div>${imgGrid(a.Images)}</div>`).join('')}
+  ${JV==='missions' ? joinPlan() : ''}
   ${JV==='library' ? joinLib() : JV==='team' ? joinTeam() : JV==='appr' ? joinAppr() : JV==='post' ? joinPost() : `<h2>Open missions</h2>
   ${PUB.missions.map(m=>{ const s=mine[m.ID]; const slots=Number(m.SlotsNeeded||0);
     return `<div class="card mission ${esc(m.Type)}"><div class="row between"><span class="tag">${esc(m.Type)}</span>${s?`<span class="pill p-${s.Status}">${({Signed:'You’re in ✓',Pending:'⏳ Waiting for approval',Confirmed:'✅ Confirmed',Declined:'Not this time 🙏',Attended:'Attended ✓'})[s.Status]||s.Status}</span>`:''}</div>
