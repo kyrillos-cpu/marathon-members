@@ -13,6 +13,94 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+window.OFFLINE_SKIP=['checkin','checkinBatch','library','memberCard','myTeam','teamAnnouncements','syncBookings','uploadPhoto','setMemberPhoto','importMembers'];
+/* ==== OFFLINE SAFE SAVE (v1) ====
+   If there is no internet while saving, the request is kept on this phone
+   and sent to Google Sheets automatically as soon as the internet is back.
+   Reads (loading data) are not queued. Apps can skip actions with window.OFFLINE_SKIP = ['name', ...]. */
+(function () {
+  if (window.__offlineSync) return; window.__offlineSync = 1;
+  var KEY = 'offline_outbox_v1', FAIL = 'offline_failed_v1';
+  var READ = /^(get|list|load|bootstrap|lookup|public|ping|fetch|read|search|join|approvals|init|all|dashboard|report|export|check|verify|login|auth|whoami|me$|data$|state$|summary|stats)/i;
+  var MSG = 'مفيش نت دلوقتي ✋ اللي سجلته اتحفظ على الموبايل وهيتبعت لوحده أول ما النت يرجع — متسجلهوش تاني.';
+  var realFetch = window.fetch.bind(window);
+  function rd(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } }
+  function wr(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+  function isApi(u) { return /script\.google(usercontent)?\.com\/macros\//.test(u) || (window.OFFLINE_API && u.indexOf(window.OFFLINE_API) === 0); }
+  function actionOf(url, body) {
+    try { if (body) { var j = JSON.parse(body); return j.action || j.fn || ''; } } catch (e) {}
+    try { var q = new URL(url, location.href).searchParams; if (q.get('action')) return q.get('action');
+      if (q.get('payload')) { var p = JSON.parse(q.get('payload')); return p.action || p.fn || ''; } } catch (e) {}
+    return '';
+  }
+  function isWrite(url, opts) {
+    var body = opts && typeof opts.body === 'string' ? opts.body : '';
+    if (!body) return false;
+    var a = actionOf(url, body);
+    if (!a) return true;
+    if ((window.OFFLINE_SKIP || []).indexOf(a) >= 0) return false;
+    return !READ.test(a);
+  }
+  function fake() {
+    return new Response(JSON.stringify({ ok: false, offline: true, queued: true, error: MSG }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
+  function enqueue(url, opts) {
+    var q = rd(KEY), body = opts && typeof opts.body === 'string' ? opts.body : '';
+    if (q.some(function (x) { return x.u === url && x.b === body; })) return true;
+    q.push({ u: url, m: (opts && opts.method) || 'GET', h: (opts && opts.headers) || null, b: body, t: Date.now() });
+    try { wr(KEY, q); } catch (e) { return false; }
+    badge(); return true;
+  }
+  window.fetch = function (input, opts) {
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (!isApi(url) || !isWrite(url, opts)) return realFetch(input, opts);
+    if (navigator.onLine === false && enqueue(url, opts)) return Promise.resolve(fake());
+    return realFetch(input, opts).catch(function (e) {
+      if (enqueue(url, opts)) return fake();
+      throw e;
+    });
+  };
+  var sending = false;
+  function flush() {
+    if (sending || navigator.onLine === false) return;
+    var q = rd(KEY); if (!q.length) return;
+    sending = true; badge('…');
+    var it = q[0], o = { method: it.m, redirect: 'follow' };
+    if (it.h) o.headers = it.h; if (it.b) o.body = it.b;
+    realFetch(it.u, o).then(function (r) { return r.text(); }).then(function (t) {
+      var j = null; try { j = JSON.parse(t); } catch (e) {}
+      var rest = rd(KEY).filter(function (x) { return !(x.t === it.t && x.b === it.b); }); wr(KEY, rest);
+      if (j && j.ok === false) { var f = rd(FAIL); f.push({ a: actionOf(it.u, it.b), e: j.error || '', t: Date.now() }); wr(FAIL, f.slice(-20)); }
+      sending = false; badge();
+      if (rest.length) setTimeout(flush, 300);
+      else { note(j && j.ok === false ? '⚠️ حاجة ماتسجلتش: ' + (j.error || '') : '✅ كل اللي اتسجل من غير نت اتبعت'); try { window.dispatchEvent(new Event('offline-synced')); } catch (e) {} }
+    }).catch(function () { sending = false; badge(); });
+  }
+  var el;
+  function badge(state) {
+    if (!document.body) return;
+    if (!el) { el = document.createElement('div'); el.style.cssText = 'position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#141414;color:#fff;border-radius:99px;padding:8px 14px;font:700 13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none;direction:rtl;cursor:pointer'; el.onclick = flush; document.body.appendChild(el); }
+    var n = rd(KEY).length;
+    if (!n) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    el.textContent = state === '…' ? '⏳ بيتبعت… (' + n + ')' : '📶 ' + n + ' مستني النت — هيتبعت لوحده';
+  }
+  function note(t) {
+    if (!document.body) return;
+    var n = document.createElement('div'); n.textContent = t;
+    n.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom));z-index:99999;background:#16a34a;color:#fff;border-radius:12px;padding:10px 16px;font:700 14px system-ui,sans-serif;direction:rtl;max-width:90vw;text-align:center';
+    if (/⚠️/.test(t)) n.style.background = '#d97706';
+    document.body.appendChild(n); setTimeout(function () { n.remove(); }, 4000);
+  }
+  window.addEventListener('online', function () { setTimeout(flush, 800); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') flush(); });
+  setInterval(flush, 20000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { badge(); setTimeout(flush, 1500); });
+  else { badge(); setTimeout(flush, 1500); }
+})();
+/* ==== /OFFLINE SAFE SAVE ==== */
+</script>
 <script src="config.js"></script>
 <script src="lib/qrcode.min.js"></script>
 <script src="lib/html5-qrcode.min.js"></script>
@@ -180,11 +268,11 @@ img.av{object-fit:cover;background:#e5e7eb}
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-10a';
+const APP_V = '2026-12-10b';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
-    const m=t.match(/const APP_V = '([^']+)'/);
+    const m=t.match(/const APP_V = '2026-12-10b']+)'/);
     if(m&&m[1]!==APP_V){ const u=new URL(location.href); u.searchParams.set('v',m[1]); location.replace(u.toString()); return true; } }catch(e){}
   return false;
 }
