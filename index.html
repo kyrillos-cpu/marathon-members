@@ -268,7 +268,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-13f';
+const APP_V = '2026-12-13g';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -284,7 +284,7 @@ let CODE = localStorage.getItem('mm_code') || '';
 let S = null;                      // all data
 let V = {view:'dash', sessionId:null, mFilter:'', mTeam:'', mSort:'name', misTab:'up', absQ:''};
 let SC = {};                       // computed scores cache
-const SESSION_TYPES = ['Sunday Meeting','Training','Carnival','Other'];
+const SESSION_TYPES = ['Sunday Meeting','Training','Carnival','Event','Other'];
 const MISSION_TYPES = ['Training','Carnival','Follow-up','Other'];
 const ROLES = ['Servant','Team Lead','Coordinator','Leader'];
 
@@ -521,6 +521,7 @@ const TI={
  att:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
  absent:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 8 5 5"/><path d="m22 8-5 5"/>',
  missions:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+ events:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
  plan:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
  library:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
  teams:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
@@ -529,14 +530,14 @@ const TI={
  appr:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
  post:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'
 };
-const TC={dash:'#f26a10',members:'#141414',att:'#d71920',absent:'#5f5e5a',missions:'#f26a10',plan:'#141414',library:'#d71920',teams:'#5f5e5a',settings:'#f26a10',team:'#141414',appr:'#5f5e5a',post:'#f26a10'};
+const TC={events:'#d71920',dash:'#f26a10',members:'#141414',att:'#d71920',absent:'#5f5e5a',missions:'#f26a10',plan:'#141414',library:'#d71920',teams:'#5f5e5a',settings:'#f26a10',team:'#141414',appr:'#5f5e5a',post:'#f26a10'};
 function tIco(k, fallback){ return TI[k]?`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${TI[k]}</svg>`:fallback; }
-const TABS = [['dash','◎','Home'],['members','👥','Members'],['att','▣','Check-in'],['absent','🚫','Absent'],['missions','⚑','Missions'],['plan','🗺️','Plan'],['library','📚','Library'],['teams','◈','Teams'],['settings','⚙','Settings']];
+const TABS = [['dash','◎','Home'],['members','👥','Members'],['att','▣','Check-in'],['absent','🚫','Absent'],['missions','⚑','Missions'],['events','📅','Events'],['plan','🗺️','Plan'],['library','📚','Library'],['teams','◈','Teams'],['settings','⚙','Settings']];
 function go(v, extra={}){ Object.assign(V, {view:v}, extra); render(); window.scrollTo(0,0); }
 function render(){
   if(!S) return;
   $('#tabs').innerHTML = TABS.map(([k,ic,l])=>`<button class="${(V.view===k||(V.view==='session'&&k==='att')||(V.view==='print'&&k==='members'))?'on':''}" onclick="go('${k}')"><span class="ic" style="background:${TC[k]||'#141414'}">${tIco(k,ic)}</span>${l}</button>`).join('');
-  const f = {dash:vDash, members:vMembers, att:vAttendance, session:vSession, missions:vMissions, teams:vTeams, settings:vSettings, print:vPrint, library:vLibrary, absent:vAbsent, plan:vPlan}[V.view] || vDash;
+  const f = {dash:vDash, members:vMembers, att:vAttendance, session:vSession, missions:vMissions, teams:vTeams, settings:vSettings, print:vPrint, library:vLibrary, absent:vAbsent, plan:vPlan, events:vEvents}[V.view] || vDash;
   $('#main').innerHTML = f();
   saveCache();
   if(V.view==='print') document.querySelectorAll('[data-qr]').forEach(el=>qrInto(el, el.dataset.qr, 150));
@@ -1308,6 +1309,69 @@ function libHtml(lib, admin){
   }
   return h;
 }
+/* =================== EVENTS =================== */
+function evWhen(e){ return `${fmtD(e.Date)}${e.StartTime?' · '+e.StartTime:''}`; }
+function evMsg(e){ return `📅 ${e.Title||'Event'}\n🗓 ${evWhen(e)}${e.Location?'\n📍 '+e.Location:''}${e.Notes?'\n\n'+e.Notes:''}\n\n✋ Tell us you're coming: ${joinUrl()}`; }
+function vEvents(){
+  const t=todayStr(), all=S.sessions.filter(x=>x.Type==='Event').sort((a,b)=>(a.Date+(a.StartTime||''))<(b.Date+(b.StartTime||''))?-1:1);
+  const up=all.filter(x=>x.Date>=t), past=all.filter(x=>x.Date<t).reverse();
+  const going=id=>(S.rsvp||[]).filter(r=>r.SessionID===id&&r.Status==='Going').length;
+  const came=id=>S.attendance.filter(a=>a.SessionID===id&&(!a.Status||a.Status==='Present'||a.Status==='Late')).length;
+  const card=(e,isPast)=>`<div class="card">
+    <div class="row between"><div class="nm" style="white-space:normal;font-size:17px">${esc(e.Title||'Event')}</div><span class="tag">${evWhen(e)}</span></div>
+    ${e.Location?`<div class="sub mt8">📍 ${esc(e.Location)}</div>`:''}${e.Notes?`<div class="small mt8" style="white-space:pre-wrap" dir="auto">${esc(e.Notes)}</div>`:''}
+    <div class="row mt8" style="gap:14px"><span class="small"><b>${going(e.ID)}</b> coming ✋</span><span class="small"><b>${came(e.ID)}</b> attended ✅</span></div>
+    <div class="row mt12" style="gap:6px;flex-wrap:wrap">
+      ${isPast?'':`<a class="btn sm ok" target="_blank" href="https://wa.me/?text=${encodeURIComponent(evMsg(e))}">📣 WhatsApp</a>`}
+      <button class="btn sm accent" onclick="go('session',{sessionId:'${e.ID}'});openScanner()">▣ Check-in</button>
+      <button class="btn sm ghost" onclick="evGoing('${e.ID}')">✋ Who's coming</button>
+      <button class="btn sm ghost" onclick="go('session',{sessionId:'${e.ID}'})">Attendance</button>
+      <button class="btn sm ghost" onclick="eventForm('${e.ID}')">Edit</button></div></div>`;
+  return `<div class="row between"><h2>Events</h2><button class="btn accent" onclick="eventForm()">+ New event</button></div>
+    ${up.map(e=>card(e,false)).join('')||'<div class="card empty">No upcoming events — add one</div>'}
+    ${past.length?`<h3 class="mt16">Past events</h3>${past.slice(0,10).map(e=>card(e,true)).join('')}`:''}`;
+}
+function eventForm(id){
+  const e=S.sessions.find(x=>x.ID===id)||{};
+  modal(`${mhead(id?'Edit event':'New event')}
+   <form id="evf" onsubmit="event.preventDefault();saveEvent('${id||''}',this)">
+    <label class="f">Event name</label><input class="in" name="Title" dir="auto" required value="${esc(e.Title||'')}" placeholder="e.g. Christmas celebration">
+    <div class="grid g2"><div><label class="f">Date</label><input class="in" type="date" name="Date" required value="${esc(e.Date||todayStr())}"></div>
+      <div><label class="f">Time</label><input class="in" type="time" name="StartTime" value="${esc(e.StartTime||'')}"></div></div>
+    <label class="f">Place</label><input class="in" name="Location" dir="auto" value="${esc(e.Location||'')}" placeholder="e.g. Church hall">
+    <label class="f">Details (shown to servants)</label><textarea class="in" name="Notes" rows="4" dir="auto">${esc(e.Notes||'')}</textarea>
+    <button class="btn accent block big mt12">Save</button>
+    ${id?`<button type="button" class="btn danger block mt8" onclick="delSession('${id}').then(()=>{closeModal();go('events')})">Delete</button>`:''}
+   </form>`);
+}
+async function saveEvent(id, f){
+  const d=formData('evf'); const old=S.sessions.find(x=>x.ID===id)||{};
+  const r=await run(f.querySelector('button.big'),()=>api('saveSession',Object.assign({MissionID:old.MissionID||''},d,{ID:id,Type:'Event'})));
+  S.sessions=S.sessions.filter(x=>x.ID!==r.ID).concat([r]); saveCache(); closeModal(); toast('Saved ✓','ok'); render();
+}
+function evGoing(id){
+  const e=S.sessions.find(x=>x.ID===id), ids=(S.rsvp||[]).filter(r=>r.SessionID===id&&r.Status==='Going').map(r=>r.MemberID);
+  const came=new Set(S.attendance.filter(a=>a.SessionID===id).map(a=>a.MemberID));
+  const l=ids.map(i=>S.members.find(m=>m.ID===i)).filter(Boolean).sort((a,b)=>a.Name.localeCompare(b.Name));
+  modal(`${mhead('✋ Coming · '+esc(e.Title||''))}<div class="sub">${l.length} said they're coming</div>
+    <div class="list mt12">${l.map(m=>`<div class="it" style="cursor:default">${avatar(m)}<div class="grow"><div class="nm">${esc(m.Name)}</div><div class="sub">${esc(m.Phone||'')}${came.has(m.ID)?' · <b style="color:var(--ok)">✓ attended</b>':''}</div></div></div>`).join('')||'<div class="empty">Nobody yet</div>'}</div>
+    ${l.length?`<button class="btn ghost block mt12" onclick="copyText('${esc(e.Title||'Event')} — coming (${l.length}):\\n'+${JSON.stringify(l.map((m,i)=>`${i+1}. ${m.Name}${m.Phone?' – '+m.Phone:''}`).join('\n')).replace(/"/g,'&quot;')})">📋 Copy the list</button>`:''}`);
+}
+function joinEvents(){
+  const l=(PUB&&PUB.events)||[]; if(!l.length) return '';
+  const mine=(ME.rsvp||[]);
+  return `<h2>Upcoming events</h2>${l.map(e=>{ const on=mine.includes(e.ID);
+    return `<div class="card" style="border-left:4px solid #d71920"><div class="row between"><div class="nm" style="white-space:normal;font-size:17px">${esc(e.Title||'Event')}</div><span class="tag">${evWhen(e)}</span></div>
+    ${e.Location?`<div class="sub mt8">📍 ${esc(e.Location)}</div>`:''}${e.Notes?`<div class="small mt8" style="white-space:pre-wrap" dir="auto">${esc(e.Notes)}</div>`:''}
+    <div class="row between mt12"><span class="small muted">${e.Going||0} coming</span>
+    <button class="btn ${on?'ghost':'ok'}" onclick="rsvp('${e.ID}','${on?'':'Going'}',this)">${on?'✓ You\'re coming · undo':'✋ I\'m coming'}</button></div></div>`; }).join('')}`;
+}
+async function rsvp(id, st, b){
+  const r=await run(b,()=>api('rsvp',{key:ME.ID,SessionID:id,Status:st},false));
+  ME=r.me; PUB=r.pub; try{ localStorage.setItem('mm_join', JSON.stringify({me:ME,pub:PUB})); }catch(e){}
+  toast(st?'See you there ✋':'Removed','ok'); renderJoin();
+}
+
 /* =================== NEXT PHASE PLAN =================== */
 function planTeams(x){ return split(x.Team||''); }
 function planTeamChips(x, onServant){ return planTeams(x).map(t=>`<span class="badge" style="background:${onServant?'#141414':teamColor(t)};color:#fff">${esc(t)}</span>`).join(' '); }
@@ -1529,7 +1593,7 @@ function renderJoin(){
       ${ME.Photo?'':'<div class="small mt8" style="color:var(--accent);font-weight:700;cursor:pointer" onclick="changeMyPhoto()">＋ Add your photo</div>'}</div>
     <div class="grid" style="gap:6px"><a class="btn sm ghost" href="?card=${encodeURIComponent(ME.ID)}">My QR</a><button class="btn sm ghost" onclick="localStorage.removeItem('mm_me');localStorage.removeItem('mm_join');ME=null;joinLogin()">Not me</button></div></div></div>
   ${(PUB.announcements||[]).map(a=>`<div class="card" style="background:#fff7ed;border-left:4px solid var(--accent)"><div class="tag" style="color:#c2410c">📣 Announcement · ${fmtD(a.CreatedAt,false)}</div><div class="mt8" style="white-space:pre-wrap;font-weight:500">${esc(a.Text)}</div>${imgGrid(a.Images)}</div>`).join('')}
-  ${JV==='missions' ? joinPlan() : ''}
+  ${JV==='missions' ? joinEvents()+joinPlan() : ''}
   ${JV==='library' ? joinLib() : JV==='team' ? joinTeam() : JV==='appr' ? joinAppr() : JV==='post' ? joinPost() : `<h2>Open missions</h2>
   ${PUB.missions.map(m=>{ const s=mine[m.ID]; const slots=Number(m.SlotsNeeded||0);
     return `<div class="card mission ${esc(m.Type)}"><div class="row between"><span class="tag">${esc(m.Type)}</span>${s?`<span class="pill p-${s.Status}">${({Signed:'You’re in ✓',Pending:'⏳ Waiting for approval',Confirmed:'✅ Confirmed',Declined:'Not this time 🙏',Attended:'Attended ✓'})[s.Status]||s.Status}</span>`:''}</div>

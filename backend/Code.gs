@@ -15,7 +15,8 @@ const ADMIN_CODE = 'CHANGE-ME';   // leaders' access code
 const SHEETS = {
   Members:    ['ID','Name','Phone','Teams','Role','Church','JoinDate','Status','Notes','CreatedAt','Email','Photo'],
   Teams:      ['Name','Color','Lead','CreatedAt'],
-  Sessions:   ['ID','Type','Title','Date','StartTime','MissionID','Notes','CreatedAt', 'Recap'],
+  Sessions:   ['ID','Type','Title','Date','StartTime','MissionID','Notes','CreatedAt', 'Recap', 'Location'],
+  RSVP:       ['SessionID','MemberID','Status','At'],
   Attendance: ['SessionID','MemberID','Time','Status','Rating','Method','Note'],
   Missions:   ['ID','Title','Type','Eparchy','Date','EndDate','Location','SlotsNeeded','Status','Source','BookingKey','Notes','CreatedAt','EventID','CoordName','CoordPhone'],
   Signups:    ['MissionID','MemberID','Team','Status','SignedAt','Note'],
@@ -80,6 +81,11 @@ function route_(action, d, code) {
     teamSaveAnnouncement: d => { const m = checkAnnouncer_(d); return saveAnnouncement_(Object.assign({}, d, { By: m.Name })); },
     teamDeleteAnnouncement: d => { checkAnnouncer_(d); return deleteAnnouncement_(d.ID); },
     joinData: d => ({ me: lookupMember_(d), pub: publicMissions_() }),
+    rsvp: d => { const m = findMember_(d.key); if (!m) throw new Error('Member not found');
+      const ev = readTable_('Sessions').filter(x => x.ID === d.SessionID && x.Type === 'Event')[0]; if (!ev) throw new Error('Event not found');
+      deleteWhere_('RSVP', r => r.SessionID === d.SessionID && r.MemberID === m.ID);
+      if (d.Status === 'Going') writeObj_('RSVP', { SessionID: d.SessionID, MemberID: m.ID, Status: 'Going', At: now_() });
+      return { me: lookupMember_(d), pub: publicMissions_() }; },
     library: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found'); return getLibrary_(); }
   };
   const ADMIN = {
@@ -242,7 +248,7 @@ function bootstrap_() {
     members: readTable_('Members'), teams: readTable_('Teams'),
     sessions: readTable_('Sessions'), attendance: readTable_('Attendance'),
     missions: readTable_('Missions'), signups: readTable_('Signups'), cancellations: readTable_('Cancellations'),
-    bookings: readTable_('Bookings'), announcements: readTable_('Announcements'), plan: readTable_('Plan'), settings: st, serverTime: now_()
+    bookings: readTable_('Bookings'), announcements: readTable_('Announcements'), plan: readTable_('Plan'), rsvp: readTable_('RSVP'), settings: st, serverTime: now_()
   };
 }
 
@@ -322,6 +328,7 @@ function saveSession_(d) {
   if (!d.Type || !d.Date) throw new Error('Type and date are required');
   const patch = { Type: d.Type, Title: d.Title || '', Date: d.Date, StartTime: d.StartTime || '', MissionID: d.MissionID || '', Notes: d.Notes || '' };
   if (d.Recap !== undefined) patch.Recap = String(d.Recap || '');
+  if (d.Location !== undefined) patch.Location = String(d.Location || '');
   if (d.ID && readTable_('Sessions').some(s => s.ID === d.ID)) return upsert_('Sessions', r => r.ID === d.ID, patch);
   patch.ID = nextId_('Sessions', 'S-', 4); patch.CreatedAt = now_();
   return writeObj_('Sessions', patch);
@@ -428,14 +435,19 @@ function publicMissions_() {
   const st = settings_();
   const plan = { title: st.PLAN_TITLE || '', note: st.PLAN_NOTE || '',
     items: readTable_('Plan').filter(x => x.Title).sort((a, b) => (a.Date || '9') < (b.Date || '9') ? -1 : 1).map(x => ({ Title: x.Title, Date: x.Date, Details: x.Details, Team: x.Team })) };
-  return { missions, teams: readTable_('Teams').map(x => x.Name), serviceName: st.SERVICE_NAME, announcements: activeAnnouncements_(), plan: plan };
+  const going = {}; readTable_('RSVP').forEach(r => { if (r.Status === 'Going') going[r.SessionID] = (going[r.SessionID] || 0) + 1; });
+  const events = readTable_('Sessions').filter(x => x.Type === 'Event' && x.Date && x.Date >= t)
+    .sort((a, b) => (a.Date + (a.StartTime || '')) < (b.Date + (b.StartTime || '')) ? -1 : 1)
+    .map(x => ({ ID: x.ID, Title: x.Title, Date: x.Date, StartTime: x.StartTime, Location: x.Location || '', Notes: x.Notes || '', Going: going[x.ID] || 0 }));
+  return { missions, teams: readTable_('Teams').map(x => x.Name), serviceName: st.SERVICE_NAME, announcements: activeAnnouncements_(), plan: plan, events: events };
 }
 function lookupMember_(d) {
   const m = findMember_(d.key);
   if (!m) throw new Error('We could not find you. Check your phone number or member ID.');
   if (m.Status === 'Inactive') throw new Error('Your profile is inactive. Contact the service leader.');
   const mine = readTable_('Signups').filter(s => s.MemberID === m.ID).map(s => ({ MissionID: s.MissionID, Status: s.Status, Team: s.Team }));
-  return { ID: m.ID, Name: m.Name, Teams: m.Teams, Photo: m.Photo || '', HasEmail: !!m.Email, IsApprover: isApprover_(m), IsAnnouncer: isAnnouncer_(m), signups: mine };
+  return { ID: m.ID, Name: m.Name, Teams: m.Teams, Photo: m.Photo || '', HasEmail: !!m.Email, IsApprover: isApprover_(m), IsAnnouncer: isAnnouncer_(m), signups: mine,
+    rsvp: readTable_('RSVP').filter(r => r.MemberID === m.ID && r.Status === 'Going').map(r => r.SessionID) };
 }
 function signup_(d) {
   const m = findMember_(d.key);
