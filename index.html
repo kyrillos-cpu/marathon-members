@@ -268,11 +268,11 @@ img.av{object-fit:cover;background:#e5e7eb}
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-10b';
+const APP_V = '2026-12-13f';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
-    const m=t.match(/const APP_V = '2026-12-10b']+)'/);
+    const m=t.match(/const APP_V = '([^']+)'/);
     if(m&&m[1]!==APP_V){ const u=new URL(location.href); u.searchParams.set('v',m[1]); location.replace(u.toString()); return true; } }catch(e){}
   return false;
 }
