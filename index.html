@@ -281,7 +281,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-15b';
+const APP_V = '2026-12-15c';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1282,7 +1282,7 @@ function exportAttendance(){ const r=[['Date','Session','Type','Member ID','Name
 
 /* =================== LIBRARY =================== */
 const LIB_STAGES=[['ابتدائي','ابتدائي'],['إعدادي وثانوي','إعدادي وثانوي']];
-const LIB_TOPICS=[['الأكل','Food'],['الميديا','Media'],['السجاير','Smoking'],['مواد خطرة','Hazardous materials'],['التنمر','Bullying'],['العلاقات','Relationships']];
+const LIB_TOPICS=[['الأكل','Food'],['الميديا','Media'],['السجاير','Smoking'],['مواد خطرة','Drugs'],['التنمر','Bullying'],['العلاقات','Relationships']];
 const LIB_PARTS=[['عن الكرنفال','📄','عن الكرنفال','فكرة الكرنفال وخطة اليوم'],['Station 1','①','Station 1','ملفات وماتريال المحطة الأولى'],['Station 2','②','Station 2','ملفات وماتريال المحطة التانية'],['Station 3','③','Station 3','ملفات وماتريال المحطة التالتة'],['Station 4','④','Station 4','ملفات وماتريال المحطة الرابعة'],['الفيديوهات','🎬','الفيديوهات','فيديوهات الموضوع']];
 const LIB_ICON={
     'الأكل':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fde8cf"/><path d="M14 30h36a18 18 0 0 1-36 0z" fill="#e8913a"/><path d="M17 26c2-9 28-9 30 0z" fill="#f2b25c"/><rect x="15" y="28" width="34" height="5" rx="2.5" fill="#6aa84f"/><rect x="16" y="33" width="32" height="6" rx="3" fill="#8b4a2b"/><circle cx="25" cy="22" r="1.3" fill="#fff6e6"/><circle cx="33" cy="20" r="1.3" fill="#fff6e6"/><circle cx="40" cy="23" r="1.3" fill="#fff6e6"/><path d="M44 10l-4 12" stroke="#d94b4b" stroke-width="3" stroke-linecap="round"/></svg>',
@@ -1326,8 +1326,8 @@ function libHtml(lib, admin){
     const items=inStage.filter(x=>x.topic===LB.topic), notes=items.filter(x=>!x.url), link=epLibLink(LB.stage,LB.topic);
     h+=`<div class="seg mt12">${LIB_STAGES.map(([v,l])=>`<button class="${LB.stage===v?'on':''}" onclick="setLB('stage','${v}')">منهج ${l}</button>`).join('')}</div>
     <div class="lib-topics mt12">${topics.map(([v,l])=>{ const n=inStage.filter(x=>x.topic===v).length;
-      return `<button class="${LB.topic===v?'on':''}" onclick="setLB('topic','${esc(v)}')"><span class="lti">${LIB_ICON[v]||'📁'}</span><b>${esc(v)}</b><small>${n?n+' ملف':'لسه فاضي'}</small></button>`; }).join('')}</div>
-    <div class="card mt12" style="padding:12px"><div class="nm">لينك «${esc(LB.topic)}» – منهج ${esc(LB.stage)}</div><div class="sub">أي حد يفتحه هيشوف ملفات الموضوع ده بس، من غير دخول.</div>
+      return `<button class="${LB.topic===v?'on':''}" onclick="setLB('topic','${esc(v)}')"><span class="lti">${LIB_ICON[v]||'📁'}</span><b>${esc(l)}</b><small>${n?n+' file'+(n>1?'s':''):'Empty'}</small></button>`; }).join('')}</div>
+    <div class="card mt12" style="padding:12px"><div class="nm">${esc((LIB_TOPICS.find(t=>t[0]===LB.topic)||[0,LB.topic])[1])} link – منهج ${esc(LB.stage)}</div><div class="sub">أي حد يفتحه هيشوف ملفات الموضوع ده بس، من غير دخول.</div>
       <div class="row mt8" style="gap:6px;flex-wrap:wrap"><a class="btn sm ok" target="_blank" href="https://wa.me/?text=${encodeURIComponent('كرنفال '+LB.topic+'\n'+link)}">إرسال على واتساب</a><button class="btn sm ghost" onclick="copyText('${link}')">نسخ اللينك</button></div></div>
     ${notes.length?`<div class="lib-part"><h3><span>📝</span>تفاصيل وملاحظات</h3>${LIB_PARTS.map(([v,ic])=>{ const l=notes.filter(x=>x.part===v); return l.length?`<div class="tag mt8" ${v.startsWith('Station')?'dir="ltr"':''}>${ic} ${v}</div>${l.map(it=>libItem(it,admin,'carnival')).join('')}`:''; }).join('')}${notes.filter(x=>!LIB_PARTS.some(p=>p[0]===x.part)).map(it=>libItem(it,admin,'carnival')).join('')}</div>`:''}
     <iframe class="ep-lib" src="${link}" loading="lazy" title="مكتبة ${esc(LB.topic)}" onload="epLibFit(this)"></iframe>
