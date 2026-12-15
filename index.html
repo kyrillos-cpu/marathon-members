@@ -236,6 +236,13 @@ img.av{object-fit:cover;background:#e5e7eb}
 .imgs.one{grid-template-columns:1fr}.imgs.one a{aspect-ratio:auto}.imgs.one img{max-height:420px;object-fit:contain;background:#111}
 .imgs .pv button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:99px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
 /* library */
+.lib-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lib-topics button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.75);font:inherit;color:var(--ink);cursor:pointer}
+.lib-topics button.on{border-color:var(--accent);background:var(--accent2)}
+.lib-topics .lti svg{width:46px;height:46px;display:block}.lib-topics b{font-size:14px}.lib-topics small{font-size:11px;color:var(--muted)}
+.part-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.part-tabs::-webkit-scrollbar{display:none}
+.part-tabs button{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.75);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.part-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.part-tabs i{font-style:normal;margin-inline-start:6px;background:var(--accent);color:#fff;border-radius:99px;padding:0 6px;font-size:11px}
 .lib-part{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:rgba(255,255,255,.6);margin-bottom:10px}
 .lib-part h3{display:flex;gap:8px;align-items:center;margin:0}
 .lib-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
@@ -273,7 +280,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-13g';
+const APP_V = '2026-12-15a';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1273,44 +1280,58 @@ function exportAttendance(){ const r=[['Date','Session','Type','Member ID','Name
 
 
 /* =================== LIBRARY =================== */
-const LIB_STAGES=[['ابتدائي','Primary'],['إعدادي','Preparatory']];
+const LIB_STAGES=[['ابتدائي','ابتدائي'],['إعدادي وثانوي','إعدادي وثانوي']];
 const LIB_TOPICS=[['الأكل','Food'],['الميديا','Media'],['السجاير','Smoking'],['مواد خطرة','Hazardous materials'],['التنمر','Bullying'],['العلاقات','Relationships']];
-const LIB_PARTS=[['شرح الكرنفال','📄','Carnival guide','Step-by-step explanation of the carnival day'],['الماتريال','🧰','Materials','Files and links for the materials you need'],['الفيديوهات','🎬','Videos','Videos for this topic']];
+const LIB_PARTS=[['عن الكرنفال','📄','عن الكرنفال','فكرة الكرنفال وخطة اليوم'],['Station 1','①','Station 1','ملفات وماتريال المحطة الأولى'],['Station 2','②','Station 2','ملفات وماتريال المحطة التانية'],['Station 3','③','Station 3','ملفات وماتريال المحطة التالتة'],['Station 4','④','Station 4','ملفات وماتريال المحطة الرابعة'],['الفيديوهات','🎬','الفيديوهات','فيديوهات الموضوع']];
+const LIB_ICON={
+    'الأكل':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fde8cf"/><path d="M14 30h36a18 18 0 0 1-36 0z" fill="#e8913a"/><path d="M17 26c2-9 28-9 30 0z" fill="#f2b25c"/><rect x="15" y="28" width="34" height="5" rx="2.5" fill="#6aa84f"/><rect x="16" y="33" width="32" height="6" rx="3" fill="#8b4a2b"/><circle cx="25" cy="22" r="1.3" fill="#fff6e6"/><circle cx="33" cy="20" r="1.3" fill="#fff6e6"/><circle cx="40" cy="23" r="1.3" fill="#fff6e6"/><path d="M44 10l-4 12" stroke="#d94b4b" stroke-width="3" stroke-linecap="round"/></svg>',
+    'الميديا':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#dde9fb"/><rect x="21" y="10" width="22" height="42" rx="5" fill="#2f4f7f"/><rect x="24" y="15" width="16" height="30" rx="2" fill="#7fb3f0"/><path d="M29 24v12l9-6z" fill="#fff"/><circle cx="32" cy="48.5" r="1.8" fill="#9bb7dc"/><circle cx="48" cy="17" r="6" fill="#e2574c"/><path d="M45.5 17h5M48 14.5v5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M12 24c-2 4-2 12 0 16M16 27c-1 3-1 7 0 10" stroke="#5b8bd0" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    'السجاير':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#ececec"/><rect x="10" y="34" width="38" height="8" rx="1.5" fill="#fff" stroke="#bbb"/><rect x="10" y="34" width="11" height="8" rx="1.5" fill="#e0a25a"/><rect x="46" y="34" width="5" height="8" fill="#e65c2c"/><path d="M50 30c-3-4 3-6 0-10M54 28c-2-3 2-5 0-8" stroke="#9a9a9a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="25" fill="none" stroke="#d93a3a" stroke-width="4.5"/><path d="M14 14l36 36" stroke="#d93a3a" stroke-width="4.5" stroke-linecap="round"/></svg>',
+    'مواد خطرة':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#efe3fa"/><rect x="22" y="12" width="20" height="7" rx="2" fill="#7a4bb0"/><rect x="19" y="18" width="26" height="34" rx="5" fill="#b590e0"/><rect x="19" y="27" width="26" height="15" fill="#fff"/><path d="M32 29l6 11H26z" fill="#f2c230" stroke="#333" stroke-width="1.3" stroke-linejoin="round"/><path d="M32 32.5v3.5" stroke="#333" stroke-width="1.6" stroke-linecap="round"/><circle cx="32" cy="38" r=".9" fill="#333"/><ellipse cx="51" cy="46" rx="5" ry="2.6" transform="rotate(-35 51 46)" fill="#e25b7a"/><ellipse cx="13" cy="44" rx="4.5" ry="2.4" transform="rotate(25 13 44)" fill="#5bb0e2"/></svg>',
+    'التنمر':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fde4e1"/><circle cx="22" cy="20" r="7" fill="#c0503f"/><path d="M11 50c0-13 22-13 22 0z" fill="#c0503f"/><path d="M30 34l9-4" stroke="#c0503f" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="33" r="5" fill="#f0a06a"/><path d="M38 52c0-10 16-10 16 0z" fill="#f0a06a"/><path d="M43 33.5q3-2 6 0" stroke="#7a3b1e" stroke-width="1.3" fill="none"/><path d="M40 16l3 4M47 14v5M53 17l-3 4" stroke="#d93a3a" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    'العلاقات':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#e0f4ea"/><circle cx="21" cy="25" r="6.5" fill="#3f9a6e"/><path d="M10 50c0-12 22-12 22 0z" fill="#3f9a6e"/><circle cx="43" cy="25" r="6.5" fill="#e8913a"/><path d="M32 50c0-12 22-12 22 0z" fill="#e8913a"/><path d="M32 18c-2-4-8-2-6 2l6 6 6-6c2-4-4-6-6-2z" fill="#e2574c"/></svg>'
+};
+const PART_ALIAS={'شرح الكرنفال':'عن الكرنفال','station 1':'Station 1','station 2':'Station 2','station 3':'Station 3','station 4':'Station 4','ستيشن 1':'Station 1','ستيشن 2':'Station 2','ستيشن 3':'Station 3','ستيشن 4':'Station 4'};
+function libPart(x){ const p=String(x.part||'').trim(); return PART_ALIAS[p]||PART_ALIAS[p.toLowerCase()]||p; }
+function libStage(x){ return /^(إعدادي|اعدادي|ثانوي|إعدادي وثانوي)$/.test(String(x.stage||'').trim())?'إعدادي وثانوي':'ابتدائي'; }
 const GEN_CATS=['Training','Media','Forms','Guides','Videos','Other'];
-let LB={sec:'carnival', stage:'ابتدائي', topic:'الأكل', cat:''}, LIBCTX='admin';
+let LB={sec:'carnival', stage:'ابتدائي', topic:'الأكل', part:'عن الكرنفال', cat:''}, LIBCTX='admin';
 try{ Object.assign(LB, JSON.parse(localStorage.getItem('mm_lb')||'{}')); }catch(e){}
 function setLB(k,v){ LB[k]=v; try{localStorage.setItem('mm_lb',JSON.stringify(LB));}catch(e){} LIBCTX==='admin'?render():renderJoin(); }
 function ytId(u){ const m=String(u).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/); return m?m[1]:''; }
 function kindIcon(u){ u=String(u).toLowerCase(); if(ytId(u)) return '▶️'; if(/\.pdf(\?|$)/.test(u)) return '📕'; if(/docs\.google\.com\/presentation/.test(u)) return '📊'; if(/drive\.google|docs\.google/.test(u)) return '📁'; return '🔗'; }
 function en(list,v){ const x=list.find(a=>a[0]===v); return x?x[1]:v; }
-function libItem(it, admin, sec, video){
-  const y=video?ytId(it.url):'';
-  const del = admin ? `<button class="btn sm danger" onclick='delLib(${JSON.stringify(sec==='carnival'?{section:'carnival',row:it.row,url:it.url}:{section:'general',id:it.id}).replace(/'/g,"&#39;")})'>✕</button>` : '';
-  return `<div class="lib-item"><span class="ic">${kindIcon(it.url)}</span><div class="grow"><div class="nm" style="white-space:normal">${esc(it.title||'Untitled')}</div>${it.note?`<div class="sub">${esc(it.note)}</div>`:''}</div><a class="btn sm" href="${esc(it.url)}" target="_blank" rel="noopener">Open</a>${del}</div>`
+function libItem(it, admin, sec){
+  const y=it.url?ytId(it.url):'';
+  const del = admin ? `<button class="btn sm danger" onclick='delLib(${JSON.stringify(sec==='carnival'?{section:'carnival',row:it.row,url:it.url||''}:{section:'general',id:it.id}).replace(/'/g,"&#39;")})'>✕</button>` : '';
+  return `<div class="lib-item" style="align-items:flex-start"><span class="ic">${it.url?kindIcon(it.url):'📝'}</span><div class="grow"><div class="nm" style="white-space:normal" dir="auto">${esc(it.title||'بدون عنوان')}</div>${it.note?`<div class="sub" style="white-space:pre-wrap" dir="auto">${esc(it.note)}</div>`:''}</div>${it.url?`<a class="btn sm" href="${esc(it.url)}" target="_blank" rel="noopener">فتح</a>`:''}${del}</div>`
    + (y?`<div class="lib-video"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${y}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`:'');
 }
 function libHtml(lib, admin){
   if(!lib) return '<div class="card empty">Loading files…</div>';
   let h=`<div class="seg"><button class="${LB.sec==='carnival'?'on':''}" onclick="setLB('sec','carnival')">🎪 Carnival files</button><button class="${LB.sec==='general'?'on':''}" onclick="setLB('sec','general')">📂 General</button></div>`;
   if(LB.sec==='carnival'){
-    const topics=LIB_TOPICS.slice(); lib.carnival.forEach(x=>{ if(x.topic && !topics.some(t=>t[0]===x.topic)) topics.push([x.topic,x.topic]); });
-    // open where the files are: if the chosen curriculum/topic is empty, jump to the first one that has files
-    if(!libHtml._done && (libHtml._done=true) && !lib.carnival.some(x=>x.stage===LB.stage&&x.topic===LB.topic) && lib.carnival.length){ LB.stage=lib.carnival[0].stage||LB.stage; LB.topic=lib.carnival[0].topic||LB.topic; }
-    const inStage=lib.carnival.filter(x=>x.stage===LB.stage);
-    if(!topics.some(t=>t[0]===LB.topic)){ const f=inStage[0]; LB.topic=f?f.topic:topics[0][0]; }
-    h+=`<div class="mt12"><div class="tag">Curriculum</div><div class="chips mt8">${LIB_STAGES.map(([v,l])=>{ const n=lib.carnival.filter(x=>x.stage===v).length; return `<button class="chip ${LB.stage===v?'on':''}" onclick="LB.topic='';setLB('stage','${v}')">${l}<span class="cnt">${n?n+' file'+(n>1?'s':''):'empty'}</span></button>`; }).join('')}</div></div>
-    <div class="mt12"><div class="tag">Topic</div><div class="chips mt8">${topics.map(([v,l])=>{ const n=inStage.filter(x=>x.topic===v).length; return `<button class="chip ${LB.topic===v?'on':''}" onclick="setLB('topic','${esc(v)}')">${esc(l)}<span class="cnt">${n?n+' file'+(n>1?'s':''):'empty'}</span></button>`; }).join('')}</div></div><div class="mt12">`;
+    const car=lib.carnival.map(x=>Object.assign({},x,{stage:libStage(x), part:libPart(x)}));
+    if(!LIB_STAGES.some(t=>t[0]===LB.stage)) LB.stage='ابتدائي';
+    const inStage=car.filter(x=>x.stage===LB.stage);
+    const topics=LIB_TOPICS.slice(); car.forEach(x=>{ if(x.topic && !topics.some(t=>t[0]===x.topic)) topics.push([x.topic,x.topic]); });
+    if(!topics.some(t=>t[0]===LB.topic)) LB.topic=topics[0][0];
+    if(!LIB_PARTS.some(p=>p[0]===LB.part)) LB.part=LIB_PARTS[0][0];
     const items=inStage.filter(x=>x.topic===LB.topic);
-    h+=LIB_PARTS.map(([v,ic,l,hint])=>{ const list=items.filter(x=>x.part===v);
-      return `<div class="lib-part"><h3><span>${ic}</span>${l}</h3><div class="sub">${hint}</div><div class="mt8">${list.length?list.map(it=>libItem(it,admin,'carnival',v==='الفيديوهات')).join(''):'<div class="sub" style="padding:8px 0">Nothing here yet.</div>'}</div></div>`; }).join('');
+    h+=`<div class="seg mt12">${LIB_STAGES.map(([v,l])=>`<button class="${LB.stage===v?'on':''}" onclick="setLB('stage','${v}')">منهج ${l}</button>`).join('')}</div>
+    <div class="lib-topics mt12">${topics.map(([v,l])=>{ const n=inStage.filter(x=>x.topic===v).length;
+      return `<button class="${LB.topic===v?'on':''}" onclick="setLB('topic','${esc(v)}')"><span class="lti">${LIB_ICON[v]||'📁'}</span><b>${esc(v)}</b><small>${n?n+' ملف':'لسه فاضي'}</small></button>`; }).join('')}</div>
+    <div class="part-tabs mt12">${LIB_PARTS.map(([v,ic])=>{ const n=items.filter(x=>x.part===v).length;
+      return `<button class="${LB.part===v?'on':''}" onclick="setLB('part','${v}')" ${v.startsWith('Station')?'dir="ltr"':''}>${v}${n?`<i>${n}</i>`:''}</button>`; }).join('')}</div>`;
+    const P=LIB_PARTS.find(p=>p[0]===LB.part), list=items.filter(x=>x.part===P[0]);
+    h+=`<div class="lib-part mt8"><h3><span>${P[1]}</span>${P[2]}</h3><div class="sub">${P[3]}</div><div class="mt8">${list.length?list.map(it=>libItem(it,admin,'carnival')).join(''):'<div class="sub" style="padding:8px 0">لسه مفيش حاجة هنا.</div>'}</div></div>`;
     const other=items.filter(x=>!LIB_PARTS.some(p=>p[0]===x.part));
-    if(other.length) h+=`<div class="lib-part"><h3>📎 Other</h3>${other.map(it=>libItem(it,admin,'carnival',true)).join('')}</div>`;
-    h+='</div>';
+    if(other.length) h+=`<div class="lib-part"><h3>📎 Other</h3>${other.map(it=>libItem(it,admin,'carnival')).join('')}</div>`;
   } else {
     const cats=Array.from(new Set(lib.general.map(x=>x.category))).sort();
     const list=lib.general.filter(x=>!LB.cat||x.category===LB.cat);
     h+=`<div class="chips mt12"><button class="chip ${!LB.cat?'on':''}" onclick="setLB('cat','')">All<span class="cnt">${lib.general.length}</span></button>${cats.map(c=>`<button class="chip ${LB.cat===c?'on':''}" onclick="setLB('cat','${esc(c)}')">${esc(c)}<span class="cnt">${lib.general.filter(x=>x.category===c).length}</span></button>`).join('')}</div>
-    <div class="lib-part mt12">${list.length?list.map(it=>libItem(it,admin,'general',true)).join(''):'<div class="sub" style="padding:8px 0">No files yet.</div>'}</div>`;
+    <div class="lib-part mt12">${list.length?list.map(it=>libItem(it,admin,'general')).join(''):'<div class="sub" style="padding:8px 0">No files yet.</div>'}</div>`;
   }
   return h;
 }
@@ -1435,13 +1456,13 @@ function libForm(){
     <div id="lfC" ${car?'':'hidden'}>
       <div class="grid g2"><div><label class="f">Curriculum</label><select class="in" name="stage">${LIB_STAGES.map(([v,l])=>`<option value="${v}" ${LB.stage===v?'selected':''}>${l}</option>`).join('')}</select></div>
       <div><label class="f">Topic</label><select class="in" name="topic">${LIB_TOPICS.map(([v,l])=>`<option value="${v}" ${LB.topic===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
-      <label class="f">Part</label><select class="in" name="part">${LIB_PARTS.map(([v,ic,l])=>`<option value="${v}">${ic} ${l}</option>`).join('')}</select>
+      <label class="f">Part</label><select class="in" name="part">${LIB_PARTS.map(([v,ic,l])=>`<option value="${v}" ${LB.part===v?'selected':''}>${ic} ${l}</option>`).join('')}</select>
     </div>
     <div id="lfG" ${car?'hidden':''}><label class="f">Category</label><input class="in" name="category" list="catlist" value="${esc(LB.cat||'Training')}"><datalist id="catlist">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
     <label class="f">Title *</label><input class="in" name="title" required placeholder="e.g. Carnival day plan">
-    <label class="f">Link *</label><input class="in" name="url" required inputmode="url" placeholder="https://drive.google.com/… or YouTube link">
+    <label class="f">Link (optional)</label><input class="in" name="url" inputmode="url" placeholder="https://drive.google.com/… or YouTube link — or leave empty">
     <div class="sub mt8">For Google Drive files: Share → <b>Anyone with the link</b> → Viewer, then copy the link.</div>
-    <label class="f">Note (optional)</label><input class="in" name="note">
+    <label class="f">Details</label><textarea class="in" name="note" rows="5" dir="auto" placeholder="Write the details here — no link needed"></textarea>
     <button class="btn accent block big mt16">Save</button>
   </form>`);
 }

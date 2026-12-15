@@ -710,22 +710,23 @@ function getLibrary_() {
     if (sh && sh.getLastRow() > 1) {
       const v = sh.getRange(1, 1, sh.getLastRow(), 6).getDisplayValues();
       for (let i = 1; i < v.length; i++) {
-        const r = v[i]; if (!r[4]) continue;
+        const r = v[i]; if (!r[4] && !r[3] && !r[5]) continue;
         carnival.push({ row: i + 1, stage: r[0].trim(), topic: r[1].trim(), part: r[2].trim(), title: r[3], url: r[4].trim(), note: r[5] });
       }
     }
   } catch (e) { carnival = []; }
-  const general = readTable_('Library').filter(x => x.Link).map(x => ({ id: x.ID, category: x.Category || 'General', title: x.Title, url: x.Link, note: x.Note, added: x.AddedAt }));
+  const general = readTable_('Library').filter(x => x.Link || x.Title || x.Note).map(x => ({ id: x.ID, category: x.Category || 'General', title: x.Title, url: x.Link, note: x.Note, added: x.AddedAt }));
   return { carnival, general };
 }
 function saveLibraryItem_(d) {
-  if (!d.url || !/^https?:\/\//i.test(String(d.url).trim())) throw new Error('Paste a full link starting with https://');
+  if (!String(d.title || '').trim()) throw new Error('Write a title');
+  if (d.url && !/^https?:\/\//i.test(String(d.url).trim())) throw new Error('A link must start with https://');
   if (d.section === 'carnival') {
     const sh = carnivalTab_(true);
     if (!sh) throw new Error('Bookings sheet is not set in Settings');
-    sh.appendRow([d.stage || '', d.topic || '', d.part || '', d.title || '', String(d.url).trim(), d.note || '']);
+    sh.appendRow([d.stage || '', d.topic || '', d.part || '', d.title || '', String(d.url || '').trim(), d.note || '']);
   } else {
-    writeObj_('Library', { ID: nextId_('Library', 'L-', 3), Category: d.category || 'General', Title: d.title || '', Link: String(d.url).trim(), Note: d.note || '', AddedAt: now_() });
+    writeObj_('Library', { ID: nextId_('Library', 'L-', 3), Category: d.category || 'General', Title: d.title || '', Link: String(d.url || '').trim(), Note: d.note || '', AddedAt: now_() });
   }
   return getLibrary_();
 }
