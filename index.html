@@ -236,6 +236,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 .imgs.one{grid-template-columns:1fr}.imgs.one a{aspect-ratio:auto}.imgs.one img{max-height:420px;object-fit:contain;background:#111}
 .imgs .pv button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:99px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
 /* library */
+.ep-lib{display:block;width:100%;height:calc(100vh - 150px);min-height:460px;border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-top:10px}
 .lib-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .lib-topics button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.75);font:inherit;color:var(--ink);cursor:pointer}
 .lib-topics button.on{border-color:var(--accent);background:var(--accent2)}
@@ -280,7 +281,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-15a';
+const APP_V = '2026-12-15b';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1292,6 +1293,12 @@ const LIB_ICON={
     'العلاقات':'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#e0f4ea"/><circle cx="21" cy="25" r="6.5" fill="#3f9a6e"/><path d="M10 50c0-12 22-12 22 0z" fill="#3f9a6e"/><circle cx="43" cy="25" r="6.5" fill="#e8913a"/><path d="M32 50c0-12 22-12 22 0z" fill="#e8913a"/><path d="M32 18c-2-4-8-2-6 2l6 6 6-6c2-4-4-6-6-2z" fill="#e2574c"/></svg>'
 };
 const PART_ALIAS={'شرح الكرنفال':'عن الكرنفال','station 1':'Station 1','station 2':'Station 2','station 3':'Station 3','station 4':'Station 4','ستيشن 1':'Station 1','ستيشن 2':'Station 2','ستيشن 3':'Station 3','ستيشن 4':'Station 4'};
+const EP_ST={'ابتدائي':'primary','إعدادي وثانوي':'prep'}, EP_TP={'الأكل':'food','الميديا':'media','السجاير':'smoking','مواد خطرة':'drugs','التنمر':'bullying','العلاقات':'relations'};
+function epLibLink(st,tp){ return 'https://kyrillos-cpu.github.io/Marathon/?lib='+(EP_ST[st]||encodeURIComponent(st))+'&t='+(EP_TP[tp]||encodeURIComponent(tp)); }
+// the eparchy site's own library page, shown inside this app (same site, so it always has the newest look and files)
+function epLibFit(f){ try{ const d=f.contentDocument; if(!d||d.getElementById('mmEmbed')) return;
+  const st=d.createElement('style'); st.id='mmEmbed'; st.textContent='body>header,.pub-lib .stats-head,.pub-lib>.hint{display:none!important}body{background:transparent!important}main.wrap{padding-top:6px!important}';
+  d.head.appendChild(st); }catch(e){} }
 function libPart(x){ const p=String(x.part||'').trim(); return PART_ALIAS[p]||PART_ALIAS[p.toLowerCase()]||p; }
 function libStage(x){ return /^(إعدادي|اعدادي|ثانوي|إعدادي وثانوي)$/.test(String(x.stage||'').trim())?'إعدادي وثانوي':'ابتدائي'; }
 const GEN_CATS=['Training','Media','Forms','Guides','Videos','Other'];
@@ -1316,17 +1323,15 @@ function libHtml(lib, admin){
     const inStage=car.filter(x=>x.stage===LB.stage);
     const topics=LIB_TOPICS.slice(); car.forEach(x=>{ if(x.topic && !topics.some(t=>t[0]===x.topic)) topics.push([x.topic,x.topic]); });
     if(!topics.some(t=>t[0]===LB.topic)) LB.topic=topics[0][0];
-    if(!LIB_PARTS.some(p=>p[0]===LB.part)) LB.part=LIB_PARTS[0][0];
-    const items=inStage.filter(x=>x.topic===LB.topic);
+    const items=inStage.filter(x=>x.topic===LB.topic), notes=items.filter(x=>!x.url), link=epLibLink(LB.stage,LB.topic);
     h+=`<div class="seg mt12">${LIB_STAGES.map(([v,l])=>`<button class="${LB.stage===v?'on':''}" onclick="setLB('stage','${v}')">منهج ${l}</button>`).join('')}</div>
     <div class="lib-topics mt12">${topics.map(([v,l])=>{ const n=inStage.filter(x=>x.topic===v).length;
       return `<button class="${LB.topic===v?'on':''}" onclick="setLB('topic','${esc(v)}')"><span class="lti">${LIB_ICON[v]||'📁'}</span><b>${esc(v)}</b><small>${n?n+' ملف':'لسه فاضي'}</small></button>`; }).join('')}</div>
-    <div class="part-tabs mt12">${LIB_PARTS.map(([v,ic])=>{ const n=items.filter(x=>x.part===v).length;
-      return `<button class="${LB.part===v?'on':''}" onclick="setLB('part','${v}')" ${v.startsWith('Station')?'dir="ltr"':''}>${v}${n?`<i>${n}</i>`:''}</button>`; }).join('')}</div>`;
-    const P=LIB_PARTS.find(p=>p[0]===LB.part), list=items.filter(x=>x.part===P[0]);
-    h+=`<div class="lib-part mt8"><h3><span>${P[1]}</span>${P[2]}</h3><div class="sub">${P[3]}</div><div class="mt8">${list.length?list.map(it=>libItem(it,admin,'carnival')).join(''):'<div class="sub" style="padding:8px 0">لسه مفيش حاجة هنا.</div>'}</div></div>`;
-    const other=items.filter(x=>!LIB_PARTS.some(p=>p[0]===x.part));
-    if(other.length) h+=`<div class="lib-part"><h3>📎 Other</h3>${other.map(it=>libItem(it,admin,'carnival')).join('')}</div>`;
+    <div class="card mt12" style="padding:12px"><div class="nm">لينك «${esc(LB.topic)}» – منهج ${esc(LB.stage)}</div><div class="sub">أي حد يفتحه هيشوف ملفات الموضوع ده بس، من غير دخول.</div>
+      <div class="row mt8" style="gap:6px;flex-wrap:wrap"><a class="btn sm ok" target="_blank" href="https://wa.me/?text=${encodeURIComponent('كرنفال '+LB.topic+'\n'+link)}">إرسال على واتساب</a><button class="btn sm ghost" onclick="copyText('${link}')">نسخ اللينك</button></div></div>
+    ${notes.length?`<div class="lib-part"><h3><span>📝</span>تفاصيل وملاحظات</h3>${LIB_PARTS.map(([v,ic])=>{ const l=notes.filter(x=>x.part===v); return l.length?`<div class="tag mt8" ${v.startsWith('Station')?'dir="ltr"':''}>${ic} ${v}</div>${l.map(it=>libItem(it,admin,'carnival')).join('')}`:''; }).join('')}${notes.filter(x=>!LIB_PARTS.some(p=>p[0]===x.part)).map(it=>libItem(it,admin,'carnival')).join('')}</div>`:''}
+    <iframe class="ep-lib" src="${link}" loading="lazy" title="مكتبة ${esc(LB.topic)}" onload="epLibFit(this)"></iframe>
+    ${admin&&items.some(x=>x.url)?`<details class="lib-part"><summary class="nm" style="cursor:pointer">🗂 Manage files of this topic (${items.filter(x=>x.url).length})</summary><div class="mt8">${LIB_PARTS.map(([v,ic])=>{ const l=items.filter(x=>x.url&&x.part===v); return l.length?`<div class="tag mt8">${ic} ${v}</div>${l.map(it=>libItem(it,true,'carnival')).join('')}`:''; }).join('')}</div></details>`:''}`;
   } else {
     const cats=Array.from(new Set(lib.general.map(x=>x.category))).sort();
     const list=lib.general.filter(x=>!LB.cat||x.category===LB.cat);
