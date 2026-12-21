@@ -281,7 +281,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-15c';
+const APP_V = '2026-12-21a';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -626,11 +626,17 @@ function vAbsent(){
     ${sentA.length?`<div class="small muted mt8" style="text-align:center">Sent to ${sentA.length} · <a href="#" onclick="resetSent('abs_${sel.ID}');return false">reset</a></div>`:''}
     <button class="btn ghost block mt8" onclick="copyAbsent('${sel.ID}')">📋 Copy the list</button></div>
   ${recapBox(sel)}
-  <div class="card"><div class="list">${rows.map(r=>`<div class="it" style="cursor:default${r.streak>=3&&!r.exc?';background:#fef2f2':''}">${avatar(r.m)}<div class="grow"><div class="nm">${esc(r.m.Name)} ${r.exc?'<span class="pill p-Pending">Excused</span>':''}${sentA.includes(r.m.ID)?' <span class="small" style="color:var(--ok);font-weight:700">✓ sent</span>':''}</div>
+  ${(()=>{ const row=r=>`<div class="it" style="cursor:default${r.streak>=3&&!r.exc?';background:#fef2f2':''}">${avatar(r.m)}<div class="grow"><div class="nm">${esc(r.m.Name)} ${r.exc?'<span class="pill p-Pending">Excused</span>':''}${sentA.includes(r.m.ID)?' <span class="small" style="color:var(--ok);font-weight:700">✓ sent</span>':''}</div>
     <div class="sub">${r.exc?'':`<b style="color:${r.streak>=3?'var(--err)':'inherit'}">${r.streak} Sunday${r.streak>1?'s':''} in a row</b> · `}Last attended: ${r.seen?fmtD(r.seen,false):'never'}</div>
     <div class="sub">${esc(split(r.m.Teams).join(', '))}</div></div>
-    ${r.m.Phone?`<div class="row" style="gap:6px"><a class="btn sm ghost" href="tel:${esc(String(r.m.Phone).replace(/[^\d+]/g,''))}">📞</a><a class="btn sm ok" target="_blank" href="${waLink(r.m.Phone,msg(r.m))}">WhatsApp</a></div>`:''}</div>`).join('')||'<div class="empty">Everyone attended 🎉</div>'}</div></div>`;
+    ${r.m.Phone?`<div class="row" style="gap:6px"><a class="btn sm ghost" href="tel:${esc(String(r.m.Phone).replace(/[^\d+]/g,''))}">📞</a><a class="btn sm ${sentA.includes(r.m.ID)?'ghost':'ok'}" target="_blank" href="${waLink(r.m.Phone,msg(r.m))}" onclick="absMark('${sel.ID}','${r.m.ID}')">${sentA.includes(r.m.ID)?'Send again':'WhatsApp'}</a></div>`:''}</div>`;
+    const todo=rows.filter(r=>!sentA.includes(r.m.ID)), done=rows.filter(r=>sentA.includes(r.m.ID));
+    if(!rows.length) return '<div class="card"><div class="empty">Everyone attended 🎉</div></div>';
+    return `<div class="card"><div class="tag">To send (${todo.length})</div><div class="list mt8">${todo.map(row).join('')||'<div class="empty">✅ Sent to everyone</div>'}</div></div>`
+      + (done.length?`<div class="card" style="opacity:.75"><div class="tag" style="color:var(--ok)">✓ Sent (${done.length})</div><div class="list mt8">${done.map(row).join('')}</div></div>`:'');
+  })()}`;
 }
+function absMark(sid,id){ qMark('abs_'+sid,id); setTimeout(()=>{ if(V.view==='absent') render(); },600); }
 function sendAbsent(sid){
   const sel=S.sessions.find(x=>x.ID===sid); const by={}; S.attendance.filter(a=>a.SessionID===sid).forEach(a=>by[a.MemberID]=a.Status||'Present');
   const l=S.members.filter(m=>m.Status!=='Inactive'&&m.Name&&String(m.JoinDate||'').slice(0,10)<=sel.Date&&!['Present','Late','Excused'].includes(by[m.ID])).sort((a,b)=>a.Name.localeCompare(b.Name));
