@@ -281,7 +281,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-21a';
+const APP_V = '2026-12-22a';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1243,9 +1243,30 @@ function teamForm(name){
     <div><label class="f">Team lead</label><select class="in pick" name="Lead" data-ph="Type a name…"><option value="">—</option>${S.members.filter(m=>m.Status!=='Inactive').sort((a,b)=>a.Name.localeCompare(b.Name)).map(m=>`<option value="${m.ID}" data-s="${esc((m.Phone||'')+' '+m.ID)}" ${t.Lead===m.ID?'selected':''}>${esc(m.Name)}</option>`).join('')}</select></div></div>
     <button class="btn accent block big mt16">Save</button>
   </form>
+  ${name&&ms.length?`<button class="btn ok block big mt12" onclick="teamMsg('${esc(name)}')">📲 Message this team</button>`:''}
   ${name?`<h3 class="mt16">Members (${ms.length})</h3><div class="list">${ms.map(m=>`<div class="it" onclick="openMember('${m.ID}')">${avatar(m)}<div class="grow nm">${esc(m.Name)}</div><div class="score">${(SC[m.ID]||{}).score??'—'}</div></div>`).join('')||'<div class="sub">No members yet</div>'}</div>
   <button class="btn danger block mt16" onclick="delTeam('${esc(name)}')">Delete team</button>`:''}`);
 }
+/* message a whole team: write once, send to each member one by one on WhatsApp */
+function teamMsg(name){
+  const ms=S.members.filter(m=>m.Status!=='Inactive'&&split(m.Teams).includes(name)&&m.Phone);
+  let draft=''; try{ draft=localStorage.getItem('mm_tmsg_'+name)||''; }catch(e){}
+  modal(`${mhead('📲 Message · '+esc(name))}
+    <div class="sub">${ms.length} member${ms.length===1?'':'s'} with a phone number</div>
+    <label class="f mt12">Your message</label>
+    <textarea class="in" id="tmTxt" rows="6" dir="auto" placeholder="اكتب الرسالة هنا…" oninput="try{localStorage.setItem('mm_tmsg_${esc(name)}',this.value)}catch(e){}">${esc(draft)}</textarea>
+    <label class="chk mt8"><input type="checkbox" id="tmHi" checked> Start with “Hi + first name”</label>
+    <button class="btn ok block big mt12" onclick="teamSend('${esc(name)}')">📲 Send one by one (${ms.length})</button>
+    <button class="btn ghost block mt8" onclick="teamGroupCopy('${esc(name)}')">📋 Copy the message for a WhatsApp group</button>`);
+}
+function teamSend(name){
+  const txt=$('#tmTxt').value.trim(); if(!txt){ toast('Write the message first','err'); return; }
+  const hi=$('#tmHi').checked, ms=S.members.filter(m=>m.Status!=='Inactive'&&split(m.Teams).includes(name)&&m.Phone).sort((a,b)=>a.Name.localeCompare(b.Name));
+  let h=0; for(const c of txt) h=(h*31+c.charCodeAt(0))%1000000007;
+  startQueue('Message · '+name, 'team_'+name+'_'+h, ms.map(m=>({id:m.ID, name:m.Name, phone:m.Phone, msg:(hi?`Hi ${(m.Name||'').split(' ')[0]} 👋\n`:'')+txt})));
+}
+function teamGroupCopy(name){ const txt=$('#tmTxt').value.trim(); if(!txt){ toast('Write the message first','err'); return; } copyText(txt); }
+
 async function saveTeam(f){ await run(f.querySelector('button'), ()=>api('saveTeam', formData('tf'))); closeModal(); reload(); toast('Saved ✓','ok'); }
 async function delTeam(n){ if(!confirm(`Delete team "${n}"? Members stay, only the team is removed from them.`)) return; await run(null,()=>api('deleteTeam',{Name:n})); closeModal(); reload(); }
 
