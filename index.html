@@ -353,8 +353,24 @@ function mhead(title){ return `<div class="hd"><h3 class="mb0" style="font-size:
 function formData(id){ const f=document.getElementById(id); const o={}; new FormData(f).forEach((v,k)=>{ o[k]= o[k]!==undefined ? o[k]+', '+v : v; }); return o; }
 function isNetErr(e){ return e instanceof TypeError || /Failed to fetch|NetworkError|Load failed/i.test(String(e&&e.message)); }
 
+// Any change to something that already exists asks first (deletes ask where they are)
+function askEdit(action, d){
+  d = d || {};
+  const has = !!(d.ID || d.OldName);
+  const M = { saveSession:'Save changes to this session?', saveMember:'Save changes to this member?', saveMission:'Save changes to this mission?',
+    saveTeam:'Save changes to this team?', savePlan:'Save changes to this step?', saveAnnouncement:'Save changes to this announcement?', saveLibraryItem:'Save changes to this file?' };
+  if (M[action] && has) return M[action];
+  if (action === 'saveSettings') return 'Save these settings?';
+  if (action === 'setMissionCoord') return 'Change the coordinator of this mission?';
+  if (action === 'reviewAnnouncement') return 'Change this announcement to "' + (d.Status || '') + '"?';
+  if (action === 'decide') return (d.Status === 'Confirmed' ? 'Confirm' : 'Decline') + ' this sign-up?';
+  if (action === 'setMemberPhoto') return 'Replace this member\'s photo?';
+  return '';
+}
 async function api(action, data={}, admin=true){
   if(!API || API.includes('PASTE_')) throw new Error('API URL is not set in config.js');
+  const ask = askEdit(action, data);
+  if(ask && !confirm(ask)) throw new Error('Cancelled — nothing changed');
   const res = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action, data, code: admin?CODE:''})});
   const j = await res.json();
   if(!j.ok) throw new Error(j.error||'Error');
