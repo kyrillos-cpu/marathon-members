@@ -281,7 +281,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-22a';
+const APP_V = '2026-12-27a';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1729,6 +1729,5 @@ async function pubCancel(id,b){ if(!confirm('Cancel your sign-up?')) return; awa
 
 boot();
 </script>
-<script src="invite.js" defer></script>
 </body>
 </html>
