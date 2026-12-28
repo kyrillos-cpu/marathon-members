@@ -281,7 +281,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-28a';
+const APP_V = '2026-12-28b';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1692,12 +1692,12 @@ function renderJoin(){
   const mine={}; (ME.signups||[]).forEach(s=>mine[s.MissionID]=s);
   const tabs=[['missions','⚑','Missions'],['team','👥','My team'],['library','📚','Library']].concat(ME.IsApprover?[['appr','✅','Approvals']]:[]).concat(ME.IsAnnouncer?[['post','📣','Post']]:[]);
   $('#main').innerHTML = `<nav class="jtabs">${tabs.map(([k,ic,l])=>`<button class="${JV===k?'on':''}" onclick="JV='${k}';renderJoin();window.scrollTo(0,0)"><span class="ic" style="background:${TC[k]||'#141414'}">${tIco(k,ic)}</span>${l}</button>`).join('')}</nav>
-  ${JV==='missions' ? joinEvents() : ''}
   <div class="card"><div class="row" style="gap:14px;flex-wrap:nowrap">
     <div class="me-av" onclick="changeMyPhoto()" title="Change photo">${avatar(ME,'#141414')}<span class="cam">📷</span></div>
     <div class="grow"><div class="sub">Hello 👋</div><div class="nm" style="font-size:18px;white-space:normal">${esc(ME.Name)}</div><div class="sub">${esc(ME.ID)}${ME.Teams?' · '+esc(split(ME.Teams).join(', ')):''}</div>
       ${ME.Photo?'':'<div class="small mt8" style="color:var(--accent);font-weight:700;cursor:pointer" onclick="changeMyPhoto()">＋ Add your photo</div>'}</div>
     <div class="grid" style="gap:6px"><a class="btn sm ghost" href="?card=${encodeURIComponent(ME.ID)}">My QR</a><button class="btn sm ghost" onclick="localStorage.removeItem('mm_me');localStorage.removeItem('mm_join');ME=null;joinLogin()">Not me</button></div></div></div>
+  ${JV==='missions' ? joinEvents() : ''}
   ${(PUB.announcements||[]).map(a=>`<div class="card" style="background:#fff7ed;border-left:4px solid var(--accent)"><div class="tag" style="color:#c2410c">📣 Announcement · ${fmtD(a.CreatedAt,false)}</div><div class="mt8" style="white-space:pre-wrap;font-weight:500">${esc(a.Text)}</div>${imgGrid(a.Images)}</div>`).join('')}
   ${JV==='missions' ? joinPlan() : ''}
   ${JV==='library' ? joinLib() : JV==='team' ? joinTeam() : JV==='appr' ? joinAppr() : JV==='post' ? joinPost() : `<h2>Open missions</h2>
