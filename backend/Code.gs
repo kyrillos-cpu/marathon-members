@@ -86,6 +86,7 @@ function route_(action, d, code) {
       deleteWhere_('RSVP', r => r.SessionID === d.SessionID && r.MemberID === m.ID);
       if (d.Status === 'Going') writeObj_('RSVP', { SessionID: d.SessionID, MemberID: m.ID, Status: 'Going', At: now_() });
       return { me: lookupMember_(d), pub: publicMissions_() }; },
+    imageData: imageData_,
     library: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found'); return getLibrary_(); }
   };
   const ADMIN = {
@@ -1042,6 +1043,15 @@ function saveImage_(b64, name) {
   const file = photosFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', name));
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return file.getId();
+}
+// Returns one app photo (from the app's photos folder only) so the app can share it as a real picture.
+function imageData_(d) {
+  const f = DriveApp.getFileById(String(d.id || ''));
+  const folderId = photosFolder_().getId(); let inFolder = false;
+  const ps = f.getParents(); while (ps.hasNext()) if (ps.next().getId() === folderId) inFolder = true;
+  if (!inFolder) throw new Error('Photo not found');
+  const b = f.getBlob();
+  return { b64: Utilities.base64Encode(b.getBytes()), type: b.getContentType() || 'image/jpeg' };
 }
 function trashFile_(id) { if (!id) return; try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} }
 function savePhoto_(m, b64) {

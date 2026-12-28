@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
-window.OFFLINE_SKIP=['checkin','checkinBatch','library','memberCard','myTeam','teamAnnouncements','syncBookings','uploadPhoto','setMemberPhoto','importMembers'];
+window.OFFLINE_SKIP=['checkin','checkinBatch','library','memberCard','myTeam','teamAnnouncements','syncBookings','uploadPhoto','setMemberPhoto','importMembers','imageData'];
 /* ==== OFFLINE SAFE SAVE (v1) ====
    If there is no internet while saving, the request is kept on this phone
    and sent to Google Sheets automatically as soon as the internet is back.
@@ -312,7 +312,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-28j';
+const APP_V = '2026-12-28k';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1442,7 +1442,34 @@ function audSync(c){ const all=document.querySelector('#audT input[value="*"]');
 function audGo(){ const ppl=audPeople(); if(!ppl.length){ toast('Choose who gets it','err'); return; }
   const hi=$('#audHi').checked, a=AUD;
   startQueue(a.title, a.key, ppl.map(m=>({id:m.ID, name:m.Name, phone:m.Phone, msg:(hi?`Hi ${(m.Name||'').split(' ')[0]} 👋\n`:'')+a.text}))); }
-function annText(a){ const im=split(a.Images).map(id=>'📷 https://drive.google.com/file/d/'+id+'/view').join('\n'); return `📣 Marathon announcement\n\n${a.Text||''}${im?'\n\n'+im:''}\n\n${joinUrl()}`; }
+function annText(a){ return `📣 Marathon announcement\n\n${a.Text||''}\n\n${joinUrl()}`; }
+const PHOTO_FILES={};
+async function photoFile(id){
+  if(PHOTO_FILES[id]) return PHOTO_FILES[id];
+  const r=await api('imageData',{id});
+  const bin=atob(r.b64), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  const t=r.type||'image/jpeg';
+  return PHOTO_FILES[id]=new File([u], 'marathon_'+id.slice(-6)+(t.includes('png')?'.png':'.jpg'), {type:t});
+}
+// Share a message with its photos as real pictures (WhatsApp group or any chat). Falls back to text only.
+async function shareWithPhotos(text, ids){
+  ids=split(ids);
+  const waOnly=()=>modal(`${mhead('Send on WhatsApp')}<p class="small">Your phone can't attach the photo from here, so this sends the text and the app link.</p><a class="btn ok block big" target="_blank" href="https://wa.me/?text=${encodeURIComponent(text)}" onclick="closeModal()">Open WhatsApp</a>`);
+  if(!ids.length || !navigator.canShare){ if(!ids.length) return window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank'); return waOnly(); }
+  const ready=ids.every(id=>PHOTO_FILES[id]);
+  if(!ready){
+    toast('Preparing the photo…');
+    try{ for(const id of ids) await photoFile(id); }catch(e){ return waOnly(); }
+    window._shareNow=()=>{ closeModal(); shareWithPhotos(text, ids); };
+    return modal(`${mhead('Photo ready ✓')}<p class="small">Pick the WhatsApp group or chat. The photo goes as a picture with the message under it.</p><button class="btn ok block big" onclick="_shareNow()">📣 Share with photo</button>`);
+  }
+  const files=ids.map(id=>PHOTO_FILES[id]);
+  if(!navigator.canShare({files})) return waOnly();
+  try{ navigator.clipboard.writeText(text).catch(()=>{}); }catch(e){}
+  try{ await navigator.share({files, text}); }catch(e){ if(e.name!=='AbortError') waOnly(); }
+}
+function evGroup(id){ const e=S.sessions.find(x=>x.ID===id); if(e) shareWithPhotos(evMsg(e), e.Image); }
+function annGroup(id){ const a=(S.announcements||[]).find(x=>x.ID===id); if(a) shareWithPhotos(annText(a), a.Images); }
 function annQueue(id){ const a=S.announcements.find(x=>x.ID===id); if(a) sendToPeople('Announcement', 'ann_'+id, annText(a)); }
 function evQueue(id){ const e=S.sessions.find(x=>x.ID===id); if(e) sendToPeople(e.Title||'Event', 'ev_'+id, evMsg(e)); }
 
@@ -1461,7 +1488,7 @@ function evPlaceHtml(e){ const p=evPlace(e); if(!p.text&&!p.url) return ''; cons
   return `<a class="ev-map" href="${u}" target="_blank" rel="noopener">${q||'<div class="ev-map-f ev-map-bg"></div>'}
     <span class="ev-pin"><svg viewBox="0 0 24 32" width="34" height="46" aria-hidden="true"><path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 32 12 32s12-11.2 12-20.1C24 5.3 18.6 0 12 0z" fill="#d71920"/><circle cx="12" cy="12" r="5" fill="#fff"/></svg></span>
     <span class="ev-map-bar"><b>📍 ${esc(p.text||'Location')}</b><span>Open in Google Maps ➜</span></span></a>`; }
-function evMsg(e){ const P=evPlace(e); return `📅 ${e.Title||'Event'}\n🗓 ${evWhen(e)}${P.text?'\n📍 '+P.text:''}${P.url?'\n🗺️ '+P.url:''}${e.Image?'\n📷 https://drive.google.com/file/d/'+e.Image+'/view':''}${e.Notes?'\n\n'+e.Notes:''}\n\n✋ Tell us you're coming: ${joinUrl()}`; }
+function evMsg(e){ const P=evPlace(e); return `📅 ${e.Title||'Event'}\n🗓 ${evWhen(e)}${P.text?'\n📍 '+P.text:''}${P.url?'\n🗺️ '+P.url:''}${e.Notes?'\n\n'+e.Notes:''}\n\n✋ Tell us you're coming: ${joinUrl()}`; }
 function vEvents(){
   const t=todayStr(), all=S.sessions.filter(x=>x.Type==='Event').sort((a,b)=>(a.Date+(a.StartTime||''))<(b.Date+(b.StartTime||''))?-1:1);
   const up=all.filter(x=>x.Date>=t), past=all.filter(x=>x.Date<t).reverse();
@@ -1472,7 +1499,7 @@ function vEvents(){
     ${evPlaceHtml(e)}${e.Notes?`<div class="small mt8" style="white-space:pre-wrap" dir="auto">${esc(e.Notes)}</div>`:''}
     <div class="row mt8" style="gap:14px"><span class="small"><b>${going(e.ID)}</b> coming ✋</span><span class="small"><b>${came(e.ID)}</b> attended ✅</span></div>
     <div class="row mt12" style="gap:6px;flex-wrap:wrap">
-      ${isPast?'':`<button class="btn sm ok" onclick="evQueue('${e.ID}')">📲 Send one by one</button><a class="btn sm ghost" target="_blank" href="https://wa.me/?text=${encodeURIComponent(evMsg(e))}">📣 Group</a>`}
+      ${isPast?'':`<button class="btn sm ok" onclick="evQueue('${e.ID}')">📲 Send one by one</button><button class="btn sm ghost" onclick="evGroup('${e.ID}')">📣 Group</button>`}
       <button class="btn sm accent" onclick="go('session',{sessionId:'${e.ID}'});openScanner()">▣ Check-in</button>
       <button class="btn sm ghost" onclick="evGoing('${e.ID}')">✋ Who's coming</button>
       <button class="btn sm ghost" onclick="go('session',{sessionId:'${e.ID}'})">Attendance</button>
@@ -1503,7 +1530,7 @@ async function saveEvent(id, f){
   if(EVIMG.b64) d.image=EVIMG.b64; else if(EVIMG.del) d.Image='';
   const r=await run(f.querySelector('button.big'),()=>api('saveSession',Object.assign({MissionID:old.MissionID||''},d,{ID:id,Type:'Event'})));
   S.sessions=S.sessions.filter(x=>x.ID!==r.ID).concat([r]); saveCache(); closeModal(); toast('Saved ✓','ok'); render();
-  if(!id && r.Date>=todayStr()) modal(`${mhead('Event saved ✓')}<p>Servants see it on their page. Send it to them now?</p><button class="btn ok block big" onclick="evQueue('${r.ID}')">📲 Send one by one</button><a class="btn ghost block mt8" target="_blank" href="https://wa.me/?text=${encodeURIComponent(evMsg(r))}" onclick="closeModal()">📣 Send to a WhatsApp group</a><button class="btn ghost block mt8" onclick="closeModal()">Later</button>`);
+  if(!id && r.Date>=todayStr()) modal(`${mhead('Event saved ✓')}<p>Servants see it on their page. Send it to them now?</p><button class="btn ok block big" onclick="evQueue('${r.ID}')">📲 Send one by one</button><button class="btn ghost block mt8" onclick="closeModal();evGroup('${r.ID}')">📣 Send to a WhatsApp group</button><button class="btn ghost block mt8" onclick="closeModal()">Later</button>`);
 }
 function evGoing(id){
   const e=S.sessions.find(x=>x.ID===id), ids=(S.rsvp||[]).filter(r=>r.SessionID===id&&r.Status==='Going').map(r=>r.MemberID);
@@ -1628,10 +1655,10 @@ function annPending(){ return (S.announcements||[]).filter(a=>a.Status==='Pendin
 async function annReview(id, status){
   S.announcements=await run(null,()=>api('reviewAnnouncement',{ID:id, Status:status})); render();
   const a=S.announcements.find(x=>x.ID===id);
-  if(status==='Approved') modal(`${mhead('Approved ✓')}<p>It's now at the top of every servant's page.</p><a class="btn ok block big" target="_blank" href="${annWa(a)}" onclick="closeModal()">Send it on WhatsApp</a><button class="btn ghost block mt8" onclick="closeModal()">Not now</button>`);
+  if(status==='Approved') modal(`${mhead('Approved ✓')}<p>It's now at the top of every servant's page.</p><button class="btn ok block big" onclick="closeModal();annGroup('${a.ID}')">Send it on WhatsApp</button><button class="btn ghost block mt8" onclick="closeModal()">Not now</button>`);
   else toast('Rejected');
 }
-function annWa(a){ const im=split(a.Images).map(id=>'📷 https://drive.google.com/file/d/'+id+'/view').join('\n'); return 'https://wa.me/?text='+encodeURIComponent(`📣 Marathon announcement\n\n${a.Text||''}${im?'\n\n'+im:''}\n\n${joinUrl()}`); }
+function annWa(a){ return 'https://wa.me/?text='+encodeURIComponent(`📣 Marathon announcement\n\n${a.Text||''}\n\n${joinUrl()}`); }
 /* ---- Cancellations (servants who cancelled after signing up) ---- */
 function cancelRow(c, showMission=true){
   const mem=S.members.find(x=>x.ID===c.MemberID)||{Name:c.Name,ID:c.MemberID};
@@ -1665,7 +1692,7 @@ function annCard(){
   return pendHtml + `<div class="card" style="border-left:4px solid var(--accent)"><div class="row between"><h3 class="mb0">📣 Announcements</h3><button class="btn sm accent" onclick="annForm()">+ New</button></div>
   ${list.length?list.map(a=>`<div class="mt12" style="border-top:1px solid var(--line);padding-top:10px"><div style="white-space:pre-wrap">${esc(a.Text)}</div>${imgGrid(a.Images)}
     <div class="row between mt8"><span class="sub">${fmtD(a.CreatedAt,false)}${a.By&&a.By!=='Leader'?' · by '+esc(a.By):''}${a.Until?' · shown until '+fmtD(a.Until,false):''}</span>
-    <div class="row" style="gap:6px"><button class="btn sm ok" onclick="annQueue('${a.ID}')">📲 One by one</button><a class="btn sm ghost" target="_blank" href="${annWa(a)}">Group</a><button class="btn sm ghost" onclick="annForm('${a.ID}')">Edit</button><button class="btn sm danger" onclick="annDel('${a.ID}')">✕</button></div></div></div>`).join('')
+    <div class="row" style="gap:6px"><button class="btn sm ok" onclick="annQueue('${a.ID}')">📲 One by one</button><button class="btn sm ghost" onclick="annGroup('${a.ID}')">Group</button><button class="btn sm ghost" onclick="annForm('${a.ID}')">Edit</button><button class="btn sm danger" onclick="annDel('${a.ID}')">✕</button></div></div></div>`).join('')
   :'<div class="sub mt8">No announcements. Servants see them at the top of their sign-up page.</div>'}</div>`;
 }
 function annForm(id){
@@ -1683,7 +1710,7 @@ async function annSave(f){
   const d=formData('af'); d.images=AIMG.add; d.keepImages=AIMG.keep.join(','); if(!d.Text.trim()&&!AIMG.add.length&&!AIMG.keep.length) return toast('Write something or add a photo','err');
   S.announcements=await run(f.querySelector('button.big'),()=>api('saveAnnouncement',d)); render();
   const a=(d.ID?S.announcements.find(x=>x.ID===d.ID):S.announcements.slice().sort((x,y)=>x.CreatedAt<y.CreatedAt?1:-1)[0])||{Text:d.Text};
-  modal(`${mhead('Posted ✓')}<p>All servants will see it at the top of their page.</p>${a.ID?`<button class="btn ok block big" onclick="annQueue('${a.ID}')">📲 Send one by one on WhatsApp</button>`:''}<a class="btn ghost block mt8" target="_blank" href="${annWa(a)}" onclick="closeModal()">📣 Send to a WhatsApp group</a><button class="btn ghost block mt8" onclick="closeModal()">Not now</button>`);
+  window._annLast=a; modal(`${mhead('Posted ✓')}<p>All servants will see it at the top of their page.</p>${a.ID?`<button class="btn ok block big" onclick="annQueue('${a.ID}')">📲 Send one by one on WhatsApp</button>`:''}<button class="btn ghost block mt8" onclick="closeModal();shareWithPhotos(annText(window._annLast),window._annLast.Images)">📣 Send to a WhatsApp group</button><button class="btn ghost block mt8" onclick="closeModal()">Not now</button>`);
 }
 async function annDel(id){ if(!confirm('Delete this announcement?')) return; S.announcements=await run(null,()=>api('deleteAnnouncement',{ID:id})); render(); }
 
