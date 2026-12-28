@@ -247,13 +247,26 @@ img.av{object-fit:cover;background:#e5e7eb}
 @media (prefers-reduced-motion:reduce){.ev-pin{animation:none}}
 .ev-head{position:relative;margin-top:10px;padding:10px 12px 4px;border-radius:16px;background:linear-gradient(135deg,rgba(21,128,61,.10),rgba(215,25,32,.10));overflow:hidden}
 .ev-head h2{position:relative;z-index:1;margin-top:2px}
-.xmas{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:10px;z-index:1;margin-bottom:2px}
-.xm{animation:bob 3.2s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% 100%}
+.xbanner{position:relative;overflow:hidden;border-radius:18px;margin:4px 0 12px;padding:12px 8px 10px;background:linear-gradient(135deg,#7f1d1d,#d71920 45%,#166534);box-shadow:0 8px 22px rgba(127,29,29,.25)}
+.xrow{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:6px;flex-wrap:nowrap}
+.xtitle{position:relative;z-index:1;text-align:center;color:#fff;font-weight:800;font-size:15px;margin-top:6px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.xtitle b{color:#facc15;font-size:18px}
+.xbanner .snow{color:#fff;opacity:.9}
+.xm{display:inline-block;animation:bob 3.2s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% 100%}
 .xm.yr{font-family:'Bebas Neue','Cairo',sans-serif;font-size:20px;color:#d71920;letter-spacing:.5px;align-self:center}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
 .snows{position:absolute;inset:0;pointer-events:none}
 .snow{position:absolute;top:-14px;font-style:normal;color:#93c5fd;font-size:12px;animation:fall var(--t) linear infinite;animation-delay:var(--s)}
-@keyframes fall{to{transform:translateY(90px) rotate(180deg);opacity:0}}
+@keyframes fall{to{transform:translateY(130px) rotate(180deg);opacity:0}}
+.ny .snow{animation-name:fallBig}@keyframes fallBig{to{transform:translateY(105vh) rotate(200deg)}}
+.ny{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#b91c1c,#450a0a 75%);color:#fff;transition:opacity .6s;overflow:hidden}
+.ny.out{opacity:0}
+.ny-num{position:relative;font-family:'Bebas Neue',Cairo,sans-serif;font-size:128px;line-height:1;letter-spacing:2px;color:#facc15;text-shadow:0 6px 24px rgba(0,0,0,.45);animation:nyIn .9s cubic-bezier(.2,1.4,.4,1) both}
+.ny-hat{position:absolute;left:-34px;top:-78px;transform:rotate(-22deg);animation:hatIn 1s .5s cubic-bezier(.2,1.4,.4,1) both}
+.ny-t{margin-top:18px;text-align:center;font-weight:800;font-size:22px;animation:nyIn .9s .4s both}.ny-t small{display:block;font-size:14px;font-weight:600;opacity:.9;margin-top:6px}
+.ny .snow{color:#fff;font-size:16px}
+@keyframes nyIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes hatIn{from{transform:translateY(-140px) rotate(-60deg);opacity:0}to{transform:rotate(-22deg);opacity:1}}
 @media (prefers-reduced-motion:reduce){.xm,.snow{animation:none}.snow{display:none}}
 .lib-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .lib-topics button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.75);font:inherit;color:var(--ink);cursor:pointer}
@@ -299,7 +312,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-28f';
+const APP_V = '2026-12-28g';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1501,7 +1514,7 @@ function evGoing(id){
 function joinEvents(){
   const l=(PUB&&PUB.events)||[]; if(!l.length) return '';
   const mine=(ME.rsvp||[]);
-  return `<div class="ev-head"><div class="xmas"><svg class="xm" style="--d:0s" viewBox="0 0 40 50" width="34" height="42" aria-hidden="true"><path d="M20 3 l13 18 h-6 l9 13 h-7 l8 11 H3 l8-11 H4 l9-13 H7z" fill="#15803d"/><rect x="17" y="45" width="6" height="5" fill="#92400e"/><circle cx="14" cy="24" r="2" fill="#d71920"/><circle cx="25" cy="31" r="2" fill="#facc15"/><circle cx="18" cy="38" r="2" fill="#f26a10"/><circle cx="27" cy="41" r="2" fill="#d71920"/><path d="M20 0 l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="#facc15"/></svg><svg class="xm" style="--d:.5s" viewBox="0 0 44 40" width="34" height="31" aria-hidden="true"><path d="M6 32 C10 14 22 4 34 8 C38 10 40 16 38 22 L30 14 C24 18 20 26 18 32z" fill="#d71920"/><rect x="3" y="30" width="26" height="8" rx="4" fill="#fff" stroke="#e5e7eb"/><circle cx="38" cy="24" r="5" fill="#fff" stroke="#e5e7eb"/></svg><svg class="xm" style="--d:1s" viewBox="0 0 40 40" width="28" height="28" aria-hidden="true"><rect x="5" y="15" width="30" height="22" rx="2" fill="#f26a10"/><rect x="3" y="10" width="34" height="7" rx="2" fill="#ea580c"/><rect x="17" y="10" width="6" height="27" fill="#facc15"/><path d="M20 10 C14 2 8 6 12 10z M20 10 C26 2 32 6 28 10z" fill="#facc15"/></svg><span class="xm yr" style="--d:1.4s">2027 ✨</span></div><div class="snows"><i class="snow" style="left:5%;--s:0s;--t:6s">❄</i><i class="snow" style="left:22%;--s:1.5s;--t:7s">❄</i><i class="snow" style="left:40%;--s:3s;--t:5.5s">❄</i><i class="snow" style="left:58%;--s:0.8s;--t:6.5s">❄</i><i class="snow" style="left:76%;--s:2.2s;--t:7.5s">❄</i><i class="snow" style="left:92%;--s:4s;--t:6s">❄</i></div><h2>Upcoming events</h2></div>${l.map(e=>{ const on=mine.includes(e.ID);
+  return `<div class="ev-head"><h2>Upcoming events</h2></div>${l.map(e=>{ const on=mine.includes(e.ID);
     return `<div class="card" style="border-left:4px solid #d71920">${evImg(e)}<div class="row between"><div class="nm" style="white-space:normal;font-size:17px">${esc(e.Title||'Event')}</div><span class="tag">${evWhen(e)}</span></div>
     ${evPlaceHtml(e)}${e.Notes?`<div class="small mt8" style="white-space:pre-wrap" dir="auto">${esc(e.Notes)}</div>`:''}
     <div class="row between mt12"><span class="small muted">${e.Going||0} coming</span>
@@ -1695,6 +1708,7 @@ try{ ME = JSON.parse(localStorage.getItem('mm_me')||'null'); }catch(e){}
 async function viewJoin(){
   $('#hdrSub').textContent='Mission sign-up';
   if(!ME) return joinLogin();
+  nySplash();
   let shown=false;
   try{ const c=JSON.parse(localStorage.getItem('mm_join')||'null'); if(c&&c.me&&c.me.ID===ME.ID){ ME=c.me; PUB=c.pub; renderJoin(); shown=true; } }catch(e){}
   if(!shown) $('#main').innerHTML='<div class="empty">Loading missions…</div>';
@@ -1724,10 +1738,24 @@ function annPopup(){
     ${fresh.map(a=>`<div class="card mt12" style="background:#fff7ed;border-left:4px solid var(--accent)"><div class="tag" style="color:#c2410c">${fmtD(a.CreatedAt,false)}</div><div class="mt8" style="white-space:pre-wrap;font-weight:500" dir="auto">${esc(a.Text||'')}</div>${imgGrid(a.Images)}</div>`).join('')}
     <button class="btn accent block big mt12" onclick="_annSeen()">Got it 👍</button>`);
 }
+const XMAS_ON = todayStr()<='2027-01-20';
+const XBANNER = '<div class="xbanner"><div class="snows"><i class="snow" style="left:3%;--s:0s;--t:6s">❄</i><i class="snow" style="left:15%;--s:1.5s;--t:7s">❄</i><i class="snow" style="left:27%;--s:3s;--t:5.5s">❄</i><i class="snow" style="left:39%;--s:0.8s;--t:6.5s">❄</i><i class="snow" style="left:51%;--s:2.2s;--t:7.5s">❄</i><i class="snow" style="left:63%;--s:4s;--t:6s">❄</i><i class="snow" style="left:75%;--s:1.1s;--t:6.8s">❄</i><i class="snow" style="left:87%;--s:2.8s;--t:5.8s">❄</i><i class="snow" style="left:96%;--s:0.4s;--t:7.2s">❄</i></div><div class="xrow"><span class="xm" style="--d:0.0s"><svg viewBox="0 0 40 50" width="34" height="42" aria-hidden="true"><path d="M20 3 l13 18 h-6 l9 13 h-7 l8 11 H3 l8-11 H4 l9-13 H7z" fill="#15803d"/><rect x="17" y="45" width="6" height="5" fill="#92400e"/><circle cx="14" cy="24" r="2" fill="#d71920"/><circle cx="25" cy="31" r="2" fill="#facc15"/><circle cx="18" cy="38" r="2" fill="#f26a10"/><circle cx="27" cy="41" r="2" fill="#d71920"/><path d="M20 0 l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="#facc15"/></svg></span><span class="xm" style="--d:0.3s"><svg viewBox="0 0 44 40" width="30" height="27" aria-hidden="true"><path d="M6 32 C10 14 22 4 34 8 C38 10 40 16 38 22 L30 14 C24 18 20 26 18 32z" fill="#d71920"/><rect x="3" y="30" width="26" height="8" rx="4" fill="#fff" stroke="#e5e7eb"/><circle cx="38" cy="24" r="5" fill="#fff" stroke="#e5e7eb"/></svg></span><span class="xm" style="--d:0.6s"><svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true"><rect x="5" y="15" width="30" height="22" rx="2" fill="#f26a10"/><rect x="3" y="10" width="34" height="7" rx="2" fill="#ea580c"/><rect x="17" y="10" width="6" height="27" fill="#facc15"/><path d="M20 10 C14 2 8 6 12 10z M20 10 C26 2 32 6 28 10z" fill="#facc15"/></svg></span><span class="xm" style="--d:0.9s"><svg viewBox="0 0 40 50" width="28" height="35" aria-hidden="true"><circle cx="20" cy="36" r="12" fill="#fff" stroke="#cbd5e1"/><circle cx="20" cy="17" r="8" fill="#fff" stroke="#cbd5e1"/><rect x="13" y="4" width="14" height="6" rx="1" fill="#141414"/><rect x="10" y="9" width="20" height="3" rx="1" fill="#141414"/><circle cx="17" cy="16" r="1.2"/><circle cx="23" cy="16" r="1.2"/><path d="M20 18 l6 2 -6 1z" fill="#f26a10"/><path d="M12 25 h16" stroke="#d71920" stroke-width="3"/></svg></span><span class="xm" style="--d:1.2s"><svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true"><path d="M20 6c-7 0-11 6-11 13v7l-4 5h30l-4-5v-7c0-7-4-13-11-13z" fill="#facc15"/><circle cx="20" cy="34" r="4" fill="#d97706"/><path d="M14 4c4 3 8 3 12 0" stroke="#d71920" stroke-width="3" fill="none"/></svg></span><span class="xm" style="--d:1.5s"><svg viewBox="0 0 40 50" width="40" height="50" aria-hidden="true"><path d="M20 3 l13 18 h-6 l9 13 h-7 l8 11 H3 l8-11 H4 l9-13 H7z" fill="#15803d"/><rect x="17" y="45" width="6" height="5" fill="#92400e"/><circle cx="14" cy="24" r="2" fill="#d71920"/><circle cx="25" cy="31" r="2" fill="#facc15"/><circle cx="18" cy="38" r="2" fill="#f26a10"/><circle cx="27" cy="41" r="2" fill="#d71920"/><path d="M20 0 l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="#facc15"/></svg></span><span class="xm" style="--d:1.8s"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 1l3 7 7.5.6-5.7 5 1.8 7.4L12 17l-6.6 4 1.8-7.4-5.7-5L9 8z" fill="#facc15"/></svg></span><span class="xm" style="--d:2.1s"><svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true"><rect x="5" y="15" width="30" height="22" rx="2" fill="#15803d"/><rect x="3" y="10" width="34" height="7" rx="2" fill="#166534"/><rect x="17" y="10" width="6" height="27" fill="#d71920"/><path d="M20 10 C14 2 8 6 12 10z M20 10 C26 2 32 6 28 10z" fill="#d71920"/></svg></span><span class="xm" style="--d:2.4s"><svg viewBox="0 0 44 40" width="30" height="27" aria-hidden="true"><path d="M6 32 C10 14 22 4 34 8 C38 10 40 16 38 22 L30 14 C24 18 20 26 18 32z" fill="#d71920"/><rect x="3" y="30" width="26" height="8" rx="4" fill="#fff" stroke="#e5e7eb"/><circle cx="38" cy="24" r="5" fill="#fff" stroke="#e5e7eb"/></svg></span><span class="xm" style="--d:2.7s"><svg viewBox="0 0 40 50" width="30" height="38" aria-hidden="true"><path d="M20 3 l13 18 h-6 l9 13 h-7 l8 11 H3 l8-11 H4 l9-13 H7z" fill="#15803d"/><rect x="17" y="45" width="6" height="5" fill="#92400e"/><circle cx="14" cy="24" r="2" fill="#d71920"/><circle cx="25" cy="31" r="2" fill="#facc15"/><circle cx="18" cy="38" r="2" fill="#f26a10"/><circle cx="27" cy="41" r="2" fill="#d71920"/><path d="M20 0 l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="#facc15"/></svg></span></div><div class="xtitle">Merry Christmas &amp; Happy New Year <b>2027</b> 🎉</div></div>';
+
+/* New Year splash when the servant page opens */
+function nySplash(){
+  if(!XMAS_ON) return; try{ if(sessionStorage.getItem('mm_ny')) return; sessionStorage.setItem('mm_ny','1'); }catch(e){}
+  const d=document.createElement('div'); d.className='ny';
+  d.innerHTML=`<div class="snows">${Array.from({length:14},(_,i)=>`<i class="snow" style="left:${(i*7+3)%100}%;--s:${(i*0.37)%2}s;--t:${4+i%4}s">❄</i>`).join('')}</div>
+   <div class="ny-num"><span class="ny-hat"><svg viewBox="0 0 44 40" width="120" height="110" aria-hidden="true"><path d="M6 32 C10 14 22 4 34 8 C38 10 40 16 38 22 L30 14 C24 18 20 26 18 32z" fill="#d71920"/><rect x="3" y="30" width="26" height="8" rx="4" fill="#fff"/><circle cx="38" cy="24" r="5" fill="#fff"/></svg></span>2027</div>
+   <div class="ny-t">Happy New Year 🎉<br><small>Merry Christmas · كل سنة وانتم طيبين</small></div>`;
+  d.onclick=()=>d.remove(); document.body.appendChild(d);
+  setTimeout(()=>d.classList.add('out'),2600); setTimeout(()=>d.remove(),3300);
+}
 function renderJoin(){
   const mine={}; (ME.signups||[]).forEach(s=>mine[s.MissionID]=s);
   const tabs=[['missions','⚑','Missions'],['team','👥','My team'],['library','📚','Library']].concat(ME.IsApprover?[['appr','✅','Approvals']]:[]).concat(ME.IsAnnouncer?[['post','📣','Post']]:[]);
   $('#main').innerHTML = `<nav class="jtabs">${tabs.map(([k,ic,l])=>`<button class="${JV===k?'on':''}" onclick="JV='${k}';renderJoin();window.scrollTo(0,0)"><span class="ic" style="background:${TC[k]||'#141414'}">${tIco(k,ic)}</span>${l}</button>`).join('')}</nav>
+  ${XMAS_ON?XBANNER:''}
   <div class="card"><div class="row" style="gap:14px;flex-wrap:nowrap">
     <div class="me-av" onclick="changeMyPhoto()" title="Change photo">${avatar(ME,'#141414')}<span class="cam">📷</span></div>
     <div class="grow"><div class="sub">Hello 👋</div><div class="nm" style="font-size:18px;white-space:normal">${esc(ME.Name)}</div><div class="sub">${esc(ME.ID)}${ME.Teams?' · '+esc(split(ME.Teams).join(', ')):''}</div>
