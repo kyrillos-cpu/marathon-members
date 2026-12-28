@@ -312,7 +312,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-28h';
+const APP_V = '2026-12-28i';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -523,6 +523,8 @@ async function boot(){
   if(Q.get('card')) return viewCard(Q.get('card'));
   if(Q.has('join')) return viewJoin();
   if(!CODE) return viewLogin();
+  if(Q.has('ny')){ try{ sessionStorage.removeItem('mm_ny'); }catch(e){} }
+  nySplash();
   await reload();
 }
 function saveCache(){ clearTimeout(window._sc); window._sc=setTimeout(()=>{ try{ if(S&&CODE){ const c=Object.assign({},S); delete c.library; localStorage.setItem('mm_cache', JSON.stringify(c)); } }catch(e){} }, 400); }
@@ -709,7 +711,7 @@ function vDash(){
   const fu = active.filter(m=>SC[m.ID]&&(SC[m.ID].followUp || (SC[m.ID].score!=null&&SC[m.ID].score<50&&SC[m.ID].reqCount>=3)));
   const teamCounts = S.teams.map(tm=>({n:tm.Name,c:tm.Color,v:active.filter(m=>split(m.Teams).includes(tm.Name)).length}));
   const maxT = Math.max(1,...teamCounts.map(x=>x.v));
-  return `
+  return `${XMAS_ON?XBANNER:''}
   <h2>Welcome 👋</h2>
   ${annCard()}
   ${cancelCard()}
@@ -1708,6 +1710,7 @@ try{ ME = JSON.parse(localStorage.getItem('mm_me')||'null'); }catch(e){}
 async function viewJoin(){
   $('#hdrSub').textContent='Mission sign-up';
   if(!ME) return joinLogin();
+  if(Q.has('ny')){ try{ sessionStorage.removeItem('mm_ny'); }catch(e){} }
   nySplash();
   let shown=false;
   try{ const c=JSON.parse(localStorage.getItem('mm_join')||'null'); if(c&&c.me&&c.me.ID===ME.ID){ ME=c.me; PUB=c.pub; renderJoin(); shown=true; } }catch(e){}
