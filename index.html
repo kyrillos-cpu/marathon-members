@@ -237,11 +237,16 @@ img.av{object-fit:cover;background:#e5e7eb}
 .imgs .pv button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:99px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
 /* library */
 .ep-lib{display:block;width:100%;height:calc(100vh - 150px);min-height:460px;border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-top:10px}
-.ev-head{position:relative;padding-inline-end:84px;margin-top:22px}
-.blns{position:absolute;right:0;top:-14px;width:80px;height:64px;pointer-events:none}
-.bln{position:absolute;top:0;animation:bob 3.2s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% 90%}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
-@media (prefers-reduced-motion:reduce){.bln{animation:none}}
+.ev-head{position:relative;margin-top:10px;padding:10px 12px 4px;border-radius:16px;background:linear-gradient(135deg,rgba(21,128,61,.10),rgba(215,25,32,.10));overflow:hidden}
+.ev-head h2{position:relative;z-index:1;margin-top:2px}
+.xmas{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:10px;z-index:1;margin-bottom:2px}
+.xm{animation:bob 3.2s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% 100%}
+.xm.yr{font-family:'Bebas Neue','Cairo',sans-serif;font-size:20px;color:#d71920;letter-spacing:.5px;align-self:center}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+.snows{position:absolute;inset:0;pointer-events:none}
+.snow{position:absolute;top:-14px;font-style:normal;color:#93c5fd;font-size:12px;animation:fall var(--t) linear infinite;animation-delay:var(--s)}
+@keyframes fall{to{transform:translateY(90px) rotate(180deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.xm,.snow{animation:none}.snow{display:none}}
 .lib-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .lib-topics button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:2px solid var(--line);border-radius:14px;background:rgba(255,255,255,.75);font:inherit;color:var(--ink);cursor:pointer}
 .lib-topics button.on{border-color:var(--accent);background:var(--accent2)}
@@ -286,7 +291,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-28c';
+const APP_V = '2026-12-28e';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1420,15 +1425,25 @@ function evQueue(id){ const e=S.sessions.find(x=>x.ID===id); if(e) sendToPeople(
 
 /* =================== EVENTS =================== */
 function evWhen(e){ return `${fmtD(e.Date)}${e.StartTime?' · '+e.StartTime:''}`; }
-function evMsg(e){ return `📅 ${e.Title||'Event'}\n🗓 ${evWhen(e)}${e.Location?'\n📍 '+e.Location:''}${e.Notes?'\n\n'+e.Notes:''}\n\n✋ Tell us you're coming: ${joinUrl()}`; }
+function evImg(e){ return e.Image?`<img src="${photoUrl(e.Image,900)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-bottom:10px" onerror="this.remove()">`:''; }
+let EVIMG={b64:null, del:false};
+function evPhotoBox(e){ const has=EVIMG.b64||(e.Image&&!EVIMG.del);
+  return `<div id="evPh">${EVIMG.b64?`<img src="data:image/jpeg;base64,${EVIMG.b64}" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px">`:(e.Image&&!EVIMG.del?`<img src="${photoUrl(e.Image,700)}" referrerpolicy="no-referrer" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px">`:'')}
+   <div class="row mt8" style="gap:6px"><button type="button" class="btn sm ghost" onclick="evPick('${e.ID||''}')">📷 ${has?'Change photo':'Add photo'}</button>${has?`<button type="button" class="btn sm danger" onclick="EVIMG={b64:null,del:true};$('#evPh').outerHTML=evPhotoBox(S.sessions.find(x=>x.ID==='${e.ID||''}')||{})">Remove</button>`:''}</div></div>`; }
+function evPick(id){ pickImages(1, l=>{ if(!l.length) return; EVIMG={b64:l[0],del:false}; $('#evPh').outerHTML=evPhotoBox(S.sessions.find(x=>x.ID===id)||{}); }); }
+function evPlace(e){ const t=String(e.Location||''), m=t.match(/https?:\/\/\S+/); return {text:t.replace(/https?:\/\/\S+/,'').trim(), url:m?m[0]:''}; }
+function evMapUrl(e){ const p=evPlace(e); return p.url || (p.text?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.text):''); }
+function evPlaceHtml(e){ const p=evPlace(e); if(!p.text&&!p.url) return '';
+  return `<div class="row mt8" style="gap:8px;align-items:center"><span class="sub grow">📍 ${esc(p.text||'Location')}</span><a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(evMapUrl(e))}">🗺️ Open map</a></div>`; }
+function evMsg(e){ const P=evPlace(e); return `📅 ${e.Title||'Event'}\n🗓 ${evWhen(e)}${P.text?'\n📍 '+P.text:''}${P.url?'\n🗺️ '+P.url:''}${e.Image?'\n📷 https://drive.google.com/file/d/'+e.Image+'/view':''}${e.Notes?'\n\n'+e.Notes:''}\n\n✋ Tell us you're coming: ${joinUrl()}`; }
 function vEvents(){
   const t=todayStr(), all=S.sessions.filter(x=>x.Type==='Event').sort((a,b)=>(a.Date+(a.StartTime||''))<(b.Date+(b.StartTime||''))?-1:1);
   const up=all.filter(x=>x.Date>=t), past=all.filter(x=>x.Date<t).reverse();
   const going=id=>(S.rsvp||[]).filter(r=>r.SessionID===id&&r.Status==='Going').length;
   const came=id=>S.attendance.filter(a=>a.SessionID===id&&(!a.Status||a.Status==='Present'||a.Status==='Late')).length;
-  const card=(e,isPast)=>`<div class="card">
+  const card=(e,isPast)=>`<div class="card">${evImg(e)}
     <div class="row between"><div class="nm" style="white-space:normal;font-size:17px">${esc(e.Title||'Event')}</div><span class="tag">${evWhen(e)}</span></div>
-    ${e.Location?`<div class="sub mt8">📍 ${esc(e.Location)}</div>`:''}${e.Notes?`<div class="small mt8" style="white-space:pre-wrap" dir="auto">${esc(e.Notes)}</div>`:''}
+    ${evPlaceHtml(e)}${e.Notes?`<div class="small mt8" style="white-space:pre-wrap" dir="auto">${esc(e.Notes)}</div>`:''}
     <div class="row mt8" style="gap:14px"><span class="small"><b>${going(e.ID)}</b> coming ✋</span><span class="small"><b>${came(e.ID)}</b> attended ✅</span></div>
     <div class="row mt12" style="gap:6px;flex-wrap:wrap">
       ${isPast?'':`<button class="btn sm ok" onclick="evQueue('${e.ID}')">📲 Send one by one</button><a class="btn sm ghost" target="_blank" href="https://wa.me/?text=${encodeURIComponent(evMsg(e))}">📣 Group</a>`}
@@ -1441,13 +1456,15 @@ function vEvents(){
     ${past.length?`<h3 class="mt16">Past events</h3>${past.slice(0,10).map(e=>card(e,true)).join('')}`:''}`;
 }
 function eventForm(id){
-  const e=S.sessions.find(x=>x.ID===id)||{};
+  const e=S.sessions.find(x=>x.ID===id)||{}; EVIMG={b64:null,del:false};
   modal(`${mhead(id?'Edit event':'New event')}
    <form id="evf" onsubmit="event.preventDefault();saveEvent('${id||''}',this)">
     <label class="f">Event name</label><input class="in" name="Title" dir="auto" required value="${esc(e.Title||'')}" placeholder="e.g. Christmas celebration">
     <div class="grid g2"><div><label class="f">Date</label><input class="in" type="date" name="Date" required value="${esc(e.Date||todayStr())}"></div>
       <div><label class="f">Time</label><input class="in" type="time" name="StartTime" value="${esc(e.StartTime||'')}"></div></div>
-    <label class="f">Place</label><input class="in" name="Location" dir="auto" value="${esc(e.Location||'')}" placeholder="e.g. Church hall">
+    <label class="f">Place</label><input class="in" name="Place" dir="auto" value="${esc(evPlace(e).text)}" placeholder="e.g. Church hall">
+    <label class="f">Map link (Google Maps)</label><input class="in" name="MapLink" inputmode="url" value="${esc(evPlace(e).url)}" placeholder="https://maps.app.goo.gl/…">
+    <label class="f">Photo (optional)</label>${evPhotoBox(e)}
     <label class="f">Details (shown to servants)</label><textarea class="in" name="Notes" rows="4" dir="auto">${esc(e.Notes||'')}</textarea>
     <button class="btn accent block big mt12">Save</button>
     ${id?`<button type="button" class="btn danger block mt8" onclick="delSession('${id}').then(()=>{closeModal();go('events')})">Delete</button>`:''}
@@ -1455,6 +1472,9 @@ function eventForm(id){
 }
 async function saveEvent(id, f){
   const d=formData('evf'); const old=S.sessions.find(x=>x.ID===id)||{};
+  const ml=String(d.MapLink||'').trim(); if(ml&&!/^https?:\/\//i.test(ml)) return toast('The map link must start with https://','err');
+  d.Location=[String(d.Place||'').trim(), ml].filter(Boolean).join(' '); delete d.Place; delete d.MapLink;
+  if(EVIMG.b64) d.image=EVIMG.b64; else if(EVIMG.del) d.Image='';
   const r=await run(f.querySelector('button.big'),()=>api('saveSession',Object.assign({MissionID:old.MissionID||''},d,{ID:id,Type:'Event'})));
   S.sessions=S.sessions.filter(x=>x.ID!==r.ID).concat([r]); saveCache(); closeModal(); toast('Saved ✓','ok'); render();
   if(!id && r.Date>=todayStr()) modal(`${mhead('Event saved ✓')}<p>Servants see it on their page. Send it to them now?</p><button class="btn ok block big" onclick="evQueue('${r.ID}')">📲 Send one by one</button><a class="btn ghost block mt8" target="_blank" href="https://wa.me/?text=${encodeURIComponent(evMsg(r))}" onclick="closeModal()">📣 Send to a WhatsApp group</a><button class="btn ghost block mt8" onclick="closeModal()">Later</button>`);
@@ -1470,9 +1490,9 @@ function evGoing(id){
 function joinEvents(){
   const l=(PUB&&PUB.events)||[]; if(!l.length) return '';
   const mine=(ME.rsvp||[]);
-  return `<div class="ev-head"><div class="blns"><svg class="bln" style="--d:0s;left:0" viewBox="0 0 40 78" width="30" height="58" aria-hidden="true"><path d="M20 50 q-4 10 2 16 q5 6 -1 12" fill="none" stroke="#9ca3af" stroke-width="1.2"/><ellipse cx="20" cy="22" rx="16" ry="20" fill="#f26a10"/><ellipse cx="14" cy="14" rx="4" ry="6" fill="#fff" opacity=".45"/><path d="M17 41 l3 6 l3 -6z" fill="#f26a10"/></svg><svg class="bln" style="--d:.6s;left:22px" viewBox="0 0 40 78" width="30" height="58" aria-hidden="true"><path d="M20 50 q-4 10 2 16 q5 6 -1 12" fill="none" stroke="#9ca3af" stroke-width="1.2"/><ellipse cx="20" cy="22" rx="16" ry="20" fill="#d71920"/><ellipse cx="14" cy="14" rx="4" ry="6" fill="#fff" opacity=".45"/><path d="M17 41 l3 6 l3 -6z" fill="#d71920"/></svg><svg class="bln" style="--d:1.2s;left:44px" viewBox="0 0 40 78" width="30" height="58" aria-hidden="true"><path d="M20 50 q-4 10 2 16 q5 6 -1 12" fill="none" stroke="#9ca3af" stroke-width="1.2"/><ellipse cx="20" cy="22" rx="16" ry="20" fill="#facc15"/><ellipse cx="14" cy="14" rx="4" ry="6" fill="#fff" opacity=".45"/><path d="M17 41 l3 6 l3 -6z" fill="#facc15"/></svg></div><h2>Upcoming events</h2></div>${l.map(e=>{ const on=mine.includes(e.ID);
-    return `<div class="card" style="border-left:4px solid #d71920"><div class="row between"><div class="nm" style="white-space:normal;font-size:17px">${esc(e.Title||'Event')}</div><span class="tag">${evWhen(e)}</span></div>
-    ${e.Location?`<div class="sub mt8">📍 ${esc(e.Location)}</div>`:''}${e.Notes?`<div class="small mt8" style="white-space:pre-wrap" dir="auto">${esc(e.Notes)}</div>`:''}
+  return `<div class="ev-head"><div class="xmas"><svg class="xm" style="--d:0s" viewBox="0 0 40 50" width="34" height="42" aria-hidden="true"><path d="M20 3 l13 18 h-6 l9 13 h-7 l8 11 H3 l8-11 H4 l9-13 H7z" fill="#15803d"/><rect x="17" y="45" width="6" height="5" fill="#92400e"/><circle cx="14" cy="24" r="2" fill="#d71920"/><circle cx="25" cy="31" r="2" fill="#facc15"/><circle cx="18" cy="38" r="2" fill="#f26a10"/><circle cx="27" cy="41" r="2" fill="#d71920"/><path d="M20 0 l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="#facc15"/></svg><svg class="xm" style="--d:.5s" viewBox="0 0 44 40" width="34" height="31" aria-hidden="true"><path d="M6 32 C10 14 22 4 34 8 C38 10 40 16 38 22 L30 14 C24 18 20 26 18 32z" fill="#d71920"/><rect x="3" y="30" width="26" height="8" rx="4" fill="#fff" stroke="#e5e7eb"/><circle cx="38" cy="24" r="5" fill="#fff" stroke="#e5e7eb"/></svg><svg class="xm" style="--d:1s" viewBox="0 0 40 40" width="28" height="28" aria-hidden="true"><rect x="5" y="15" width="30" height="22" rx="2" fill="#f26a10"/><rect x="3" y="10" width="34" height="7" rx="2" fill="#ea580c"/><rect x="17" y="10" width="6" height="27" fill="#facc15"/><path d="M20 10 C14 2 8 6 12 10z M20 10 C26 2 32 6 28 10z" fill="#facc15"/></svg><span class="xm yr" style="--d:1.4s">2027 ✨</span></div><div class="snows"><i class="snow" style="left:5%;--s:0s;--t:6s">❄</i><i class="snow" style="left:22%;--s:1.5s;--t:7s">❄</i><i class="snow" style="left:40%;--s:3s;--t:5.5s">❄</i><i class="snow" style="left:58%;--s:0.8s;--t:6.5s">❄</i><i class="snow" style="left:76%;--s:2.2s;--t:7.5s">❄</i><i class="snow" style="left:92%;--s:4s;--t:6s">❄</i></div><h2>Upcoming events</h2></div>${l.map(e=>{ const on=mine.includes(e.ID);
+    return `<div class="card" style="border-left:4px solid #d71920">${evImg(e)}<div class="row between"><div class="nm" style="white-space:normal;font-size:17px">${esc(e.Title||'Event')}</div><span class="tag">${evWhen(e)}</span></div>
+    ${evPlaceHtml(e)}${e.Notes?`<div class="small mt8" style="white-space:pre-wrap" dir="auto">${esc(e.Notes)}</div>`:''}
     <div class="row between mt12"><span class="small muted">${e.Going||0} coming</span>
     <button class="btn ${on?'ghost':'ok'}" onclick="rsvp('${e.ID}','${on?'':'Going'}',this)">${on?'✓ You\'re coming · undo':'✋ I\'m coming'}</button></div></div>`; }).join('')}`;
 }

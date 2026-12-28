@@ -15,7 +15,7 @@ const ADMIN_CODE = 'CHANGE-ME';   // leaders' access code
 const SHEETS = {
   Members:    ['ID','Name','Phone','Teams','Role','Church','JoinDate','Status','Notes','CreatedAt','Email','Photo'],
   Teams:      ['Name','Color','Lead','CreatedAt'],
-  Sessions:   ['ID','Type','Title','Date','StartTime','MissionID','Notes','CreatedAt', 'Recap', 'Location'],
+  Sessions:   ['ID','Type','Title','Date','StartTime','MissionID','Notes','CreatedAt', 'Recap', 'Location', 'Image'],
   RSVP:       ['SessionID','MemberID','Status','At'],
   Attendance: ['SessionID','MemberID','Time','Status','Rating','Method','Note'],
   Missions:   ['ID','Title','Type','Eparchy','Date','EndDate','Location','SlotsNeeded','Status','Source','BookingKey','Notes','CreatedAt','EventID','CoordName','CoordPhone'],
@@ -329,8 +329,11 @@ function saveSession_(d) {
   const patch = { Type: d.Type, Title: d.Title || '', Date: d.Date, StartTime: d.StartTime || '', MissionID: d.MissionID || '', Notes: d.Notes || '' };
   if (d.Recap !== undefined) patch.Recap = String(d.Recap || '');
   if (d.Location !== undefined) patch.Location = String(d.Location || '');
-  if (d.ID && readTable_('Sessions').some(s => s.ID === d.ID)) return upsert_('Sessions', r => r.ID === d.ID, patch);
-  patch.ID = nextId_('Sessions', 'S-', 4); patch.CreatedAt = now_();
+  if (d.Image !== undefined) patch.Image = String(d.Image || '');
+  const isOld = d.ID && readTable_('Sessions').some(s => s.ID === d.ID);
+  if (!isOld) { patch.ID = nextId_('Sessions', 'S-', 4); patch.CreatedAt = now_(); }
+  if (d.image) { const old = isOld ? readTable_('Sessions').filter(s => s.ID === d.ID)[0].Image : ''; patch.Image = saveImage_(d.image, 'event-' + (d.ID || patch.ID)); if (old) trashFile_(old); }
+  if (isOld) return upsert_('Sessions', r => r.ID === d.ID, patch);
   return writeObj_('Sessions', patch);
 }
 function deleteSession_(d) {
@@ -438,7 +441,7 @@ function publicMissions_() {
   const going = {}; readTable_('RSVP').forEach(r => { if (r.Status === 'Going') going[r.SessionID] = (going[r.SessionID] || 0) + 1; });
   const events = readTable_('Sessions').filter(x => x.Type === 'Event' && x.Date && x.Date >= t)
     .sort((a, b) => (a.Date + (a.StartTime || '')) < (b.Date + (b.StartTime || '')) ? -1 : 1)
-    .map(x => ({ ID: x.ID, Title: x.Title, Date: x.Date, StartTime: x.StartTime, Location: x.Location || '', Notes: x.Notes || '', Going: going[x.ID] || 0 }));
+    .map(x => ({ ID: x.ID, Title: x.Title, Date: x.Date, StartTime: x.StartTime, Location: x.Location || '', Notes: x.Notes || '', Image: x.Image || '', Going: going[x.ID] || 0 }));
   return { missions, teams: readTable_('Teams').map(x => x.Name), serviceName: st.SERVICE_NAME, announcements: activeAnnouncements_(), plan: plan, events: events };
 }
 function lookupMember_(d) {
