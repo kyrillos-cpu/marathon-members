@@ -11,6 +11,7 @@
  ****************************************************************/
 
 const ADMIN_CODE = 'CHANGE-ME';   // leaders' access code
+const BACKEND_V = '2026-12-29a';   // bump on every backend change — the app updates the server by itself
 
 const SHEETS = {
   Members:    ['ID','Name','Phone','Teams','Role','Church','JoinDate','Status','Notes','CreatedAt','Email','Photo'],
@@ -74,7 +75,7 @@ function respond_(req) {
 
 function route_(action, d, code) {
   const PUBLIC = {
-    ping: () => ({ pong: true, time: now_() }),
+    ping: () => ({ pong: true, time: now_(), backendV: BACKEND_V }),
     publicMissions: publicMissions_, lookupMember: lookupMember_,
     signup: signup_, cancelSignup: cancelSignup_, memberCard: memberCard_,
     myTeam: myTeam_, setMyEmail: setMyEmail_, uploadPhoto: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found'); return savePhoto_(m, d.data); }, approvals: approvals_, decide: decide_,
@@ -88,6 +89,7 @@ function route_(action, d, code) {
       if (d.Status === 'Going') writeObj_('RSVP', { SessionID: d.SessionID, MemberID: m.ID, Status: 'Going', At: now_() });
       return { me: lookupMember_(d), pub: publicMissions_() }; },
     imageData: imageData_,
+    selfUpdate: selfUpdate_,
     gift: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found');
       return { ID: m.ID, Name: m.Name, Photo: m.Photo || '', msg: settings_().XMAS_MSG || '', tree: xmasTree_() }; },
     xmasOpen: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found');
@@ -255,7 +257,7 @@ function bootstrap_() {
     members: readTable_('Members'), teams: readTable_('Teams'),
     sessions: readTable_('Sessions'), attendance: readTable_('Attendance'),
     missions: readTable_('Missions'), signups: readTable_('Signups'), cancellations: readTable_('Cancellations'),
-    bookings: readTable_('Bookings'), announcements: readTable_('Announcements'), plan: readTable_('Plan'), rsvp: readTable_('RSVP'), xmas: xmasTree_(), settings: st, serverTime: now_()
+    bookings: readTable_('Bookings'), announcements: readTable_('Announcements'), plan: readTable_('Plan'), rsvp: readTable_('RSVP'), xmas: xmasTree_(), backendV: BACKEND_V, settings: st, serverTime: now_()
   };
 }
 
@@ -449,7 +451,7 @@ function publicMissions_() {
   const events = readTable_('Sessions').filter(x => x.Type === 'Event' && x.Date && x.Date >= t)
     .sort((a, b) => (a.Date + (a.StartTime || '')) < (b.Date + (b.StartTime || '')) ? -1 : 1)
     .map(x => ({ ID: x.ID, Title: x.Title, Date: x.Date, StartTime: x.StartTime, Location: x.Location || '', Notes: x.Notes || '', Image: x.Image || '', Going: going[x.ID] || 0 }));
-  return { missions, teams: readTable_('Teams').map(x => x.Name), serviceName: st.SERVICE_NAME, announcements: activeAnnouncements_(), plan: plan, events: events, xmas: xmasTree_(), xmasMsg: st.XMAS_MSG || '' };
+  return { missions, teams: readTable_('Teams').map(x => x.Name), serviceName: st.SERVICE_NAME, announcements: activeAnnouncements_(), plan: plan, events: events, xmas: xmasTree_(), xmasMsg: st.XMAS_MSG || '', backendV: BACKEND_V };
 }
 function lookupMember_(d) {
   const m = findMember_(d.key);
@@ -1055,6 +1057,35 @@ function xmasTree_() {
   const active = readTable_('Members').filter(m => m.Status !== 'Inactive'); const ids = {}; active.forEach(m => ids[m.ID] = m);
   const on = readTable_('Xmas').filter(r => ids[r.MemberID]).map(r => ({ ID: r.MemberID, Name: String(ids[r.MemberID].Name || '').split(' ')[0], At: r.At }));
   return { on: on, total: active.length };
+}
+/* ---- Self-update: no laptop needed ----
+   The app sends the backend version it expects. If this server is older, it copies backend/Code.gs from the
+   public GitHub repo (only that fixed file), keeps this server's access code, saves it as a new version and
+   moves the web app to it — same /exec link. Needs (once): Apps Script API turned on, and the scopes in appsscript.json. */
+const REPO_CODE_URL = 'https://raw.githubusercontent.com/kyrillos-cpu/marathon-members/main/backend/Code.gs';
+function selfUpdate_(d) {
+  const want = String(d.v || '');
+  if (!want || want === BACKEND_V || want < BACKEND_V) return { updated: false, backendV: BACKEND_V };
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return { updated: false, busy: true };
+  try {
+    const src = UrlFetchApp.fetch(REPO_CODE_URL + '?t=' + Date.now()).getContentText();
+    const m = src.match(/const BACKEND_V = '([^']+)'/);
+    if (!m || m[1] !== want) return { updated: false, waiting: true, repo: m ? m[1] : '' };
+    const code = src.replace("const ADMIN_CODE = 'CHANGE-ME'", "const ADMIN_CODE = '" + ADMIN_CODE + "'");
+    if (code.indexOf("const ADMIN_CODE = '" + ADMIN_CODE + "'") < 0) throw new Error('Access code line not found');
+    const id = ScriptApp.getScriptId(), base = 'https://script.googleapis.com/v1/projects/' + id;
+    const H = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+    const call = (method, path, body) => { const r = UrlFetchApp.fetch(base + path, { method: method, headers: H, contentType: 'application/json', payload: body ? JSON.stringify(body) : undefined, muteHttpExceptions: true });
+      if (r.getResponseCode() >= 300) throw new Error('Apps Script API ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200)); return JSON.parse(r.getContentText() || '{}'); };
+    const cur = call('get', '/content');
+    let done = false; cur.files.forEach(f => { if (f.type === 'SERVER_JS' && f.source && f.source.indexOf('const BACKEND_V') >= 0) { f.source = code; done = true; } });
+    if (!done) throw new Error('Code file not found');
+    call('put', '/content', { files: cur.files });
+    const ver = call('post', '/versions', { description: 'Auto update ' + want });
+    const deps = (call('get', '/deployments').deployments || []).filter(x => x.deploymentConfig && x.deploymentConfig.versionNumber && (x.entryPoints || []).some(e => e.entryPointType === 'WEB_APP'));
+    deps.forEach(x => call('put', '/deployments/' + x.deploymentId, { deploymentConfig: { scriptId: id, versionNumber: ver.versionNumber, manifestFileName: 'appsscript', description: 'Auto update ' + want } }));
+    return { updated: true, version: ver.versionNumber, deployments: deps.length, backendV: want };
+  } finally { lock.releaseLock(); }
 }
 // Returns one app photo (from the app's photos folder only) so the app can share it as a real picture.
 function imageData_(d) {

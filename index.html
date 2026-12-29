@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
-window.OFFLINE_SKIP=['checkin','checkinBatch','library','memberCard','myTeam','teamAnnouncements','syncBookings','uploadPhoto','setMemberPhoto','importMembers','imageData','gift'];
+window.OFFLINE_SKIP=['checkin','checkinBatch','library','memberCard','myTeam','teamAnnouncements','syncBookings','uploadPhoto','setMemberPhoto','importMembers','imageData','gift','selfUpdate'];
 /* ==== OFFLINE SAFE SAVE (v1) ====
    If there is no internet while saving, the request is kept on this phone
    and sent to Google Sheets automatically as soon as the internet is back.
@@ -336,7 +336,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29b';
+const APP_V = '2026-12-29c';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -421,6 +421,12 @@ function askEdit(action, d){
   if (action === 'decide') return (d.Status === 'Confirmed' ? 'Confirm' : 'Decline') + ' this sign-up?';
   if (action === 'setMemberPhoto') return 'Replace this member\'s photo?';
   return '';
+}
+/* The server updates itself from GitHub when it is older than this (no laptop needed). Keep equal to BACKEND_V in backend/Code.gs. */
+const BACKEND_WANT = '2026-12-29a';
+function autoServerUpdate(v){
+  if(!v || v>=BACKEND_WANT) return; try{ if(sessionStorage.getItem('mm_su')===BACKEND_WANT) return; sessionStorage.setItem('mm_su',BACKEND_WANT); }catch(e){}
+  api('selfUpdate',{v:BACKEND_WANT},false).then(r=>{ if(r&&r.updated){ toast('Server updated ✓','ok'); setTimeout(()=>location.reload(),1500); } }).catch(e=>console.log('selfUpdate',e.message));
 }
 async function api(action, data={}, admin=true){
   if(!API || API.includes('PASTE_')) throw new Error('API URL is not set in config.js');
@@ -565,6 +571,7 @@ async function reload(showToast){
     const lib = S && S.library;
     S = await api('bootstrap');
     if(lib) S.library = lib;
+    autoServerUpdate(S.backendV);
     // keep pending offline check-ins visible
     getQ().forEach(it=>{ if(!S.attendance.some(a=>a.SessionID===it.SessionID&&a.MemberID===it.MemberID)) S.attendance.push(Object.assign({Status:'Present',Rating:'',Note:''},it,{_pending:true})); });
     $('#svcName').textContent = S.settings.SERVICE_NAME || 'Marathon Members';
@@ -1775,6 +1782,7 @@ async function viewJoin(){
     let me, pub;
     try{ const r=await api('joinData',{key:ME.ID},false); me=r.me; pub=r.pub; }
     catch(e){ if(!/Unknown action/.test(e.message)) throw e; [me, pub] = await Promise.all([api('lookupMember',{key:ME.ID},false), api('publicMissions',{},false)]); }
+    autoServerUpdate(pub.backendV);
     ME=me; PUB=pub; localStorage.setItem('mm_me', JSON.stringify({ID:me.ID, Name:me.Name}));
     try{ localStorage.setItem('mm_join', JSON.stringify({me, pub})); }catch(e){}
     $('#svcName').textContent=pub.serviceName||'Marathon Members';
