@@ -11,7 +11,7 @@
  ****************************************************************/
 
 const ADMIN_CODE = 'CHANGE-ME';   // leaders' access code
-const BACKEND_V = '2026-12-29c';   // bump on every backend change — the app updates the server by itself
+const BACKEND_V = '2026-12-29d';   // bump on every backend change — the app updates the server by itself
 
 const SHEETS = {
   Members:    ['ID','Name','Phone','Teams','Role','Church','JoinDate','Status','Notes','CreatedAt','Email','Photo'],
@@ -1055,7 +1055,7 @@ function saveImage_(b64, name) {
 // Christmas tree: who opened their gift (first names only) and how many active servants there are.
 function xmasTree_() {
   const active = readTable_('Members').filter(m => m.Status !== 'Inactive'); const ids = {}; active.forEach(m => ids[m.ID] = m);
-  const on = readTable_('Xmas').filter(r => ids[r.MemberID]).map(r => ({ ID: r.MemberID, Name: String(ids[r.MemberID].Name || '').split(' ')[0], Photo: ids[r.MemberID].Photo || '', At: r.At }));
+  const on = readTable_('Xmas').filter(r => ids[r.MemberID]).map(r => ({ ID: r.MemberID, Name: String(ids[r.MemberID].Name || '').split(' ')[0], Name2: String(ids[r.MemberID].Name || '').split(' ').slice(0, 2).join(' '), Photo: ids[r.MemberID].Photo || '', At: r.At }));
   return { on: on, total: active.length };
 }
 /* ---- Self-update: no laptop needed ----
