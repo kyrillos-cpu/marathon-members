@@ -11,7 +11,7 @@
  ****************************************************************/
 
 const ADMIN_CODE = 'CHANGE-ME';   // leaders' access code
-const BACKEND_V = '2026-12-29a';   // bump on every backend change — the app updates the server by itself
+const BACKEND_V = '2026-12-29b';   // bump on every backend change — the app updates the server by itself
 
 const SHEETS = {
   Members:    ['ID','Name','Phone','Teams','Role','Church','JoinDate','Status','Notes','CreatedAt','Email','Photo'],
@@ -91,7 +91,7 @@ function route_(action, d, code) {
     imageData: imageData_,
     selfUpdate: selfUpdate_,
     gift: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found');
-      return { ID: m.ID, Name: m.Name, Photo: m.Photo || '', msg: settings_().XMAS_MSG || '', tree: xmasTree_() }; },
+      const st = settings_(); return { ID: m.ID, Name: m.Name, Photo: m.Photo || '', msg: st['XMAS_MSG_' + m.ID] || st.XMAS_MSG || '', tree: xmasTree_() }; },
     xmasOpen: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found');
       if (!readTable_('Xmas').some(r => r.MemberID === m.ID)) writeObj_('Xmas', { MemberID: m.ID, Name: m.Name, At: now_() });
       return xmasTree_(); },
@@ -458,7 +458,7 @@ function lookupMember_(d) {
   if (!m) throw new Error('We could not find you. Check your phone number or member ID.');
   if (m.Status === 'Inactive') throw new Error('Your profile is inactive. Contact the service leader.');
   const mine = readTable_('Signups').filter(s => s.MemberID === m.ID).map(s => ({ MissionID: s.MissionID, Status: s.Status, Team: s.Team }));
-  return { ID: m.ID, Name: m.Name, Teams: m.Teams, Photo: m.Photo || '', HasEmail: !!m.Email, IsApprover: isApprover_(m), IsAnnouncer: isAnnouncer_(m), signups: mine,
+  return { ID: m.ID, Name: m.Name, Teams: m.Teams, Photo: m.Photo || '', XmasMsg: settings_()['XMAS_MSG_' + m.ID] || '', HasEmail: !!m.Email, IsApprover: isApprover_(m), IsAnnouncer: isAnnouncer_(m), signups: mine,
     rsvp: readTable_('RSVP').filter(r => r.MemberID === m.ID && r.Status === 'Going').map(r => r.SessionID) };
 }
 function signup_(d) {

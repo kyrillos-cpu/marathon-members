@@ -336,7 +336,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29e';
+const APP_V = '2026-12-29f';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -415,7 +415,7 @@ function askEdit(action, d){
   const M = { saveSession:'Save changes to this session?', saveMember:'Save changes to this member?', saveMission:'Save changes to this mission?',
     saveTeam:'Save changes to this team?', savePlan:'Save changes to this step?', saveAnnouncement:'Save changes to this announcement?', saveLibraryItem:'Save changes to this file?' };
   if (M[action] && has) return M[action];
-  if (action === 'saveSettings') return 'Save these settings?';
+  if (action === 'saveSettings' && !Object.keys((d&&d.settings)||{}).every(k=>/^XMAS_MSG/.test(k))) return 'Save these settings?';
   if (action === 'setMissionCoord') return 'Change the coordinator of this mission?';
   if (action === 'reviewAnnouncement') return 'Change this announcement to "' + (d.Status || '') + '"?';
   if (action === 'decide') return (d.Status === 'Confirmed' ? 'Confirm' : 'Decline') + ' this sign-up?';
@@ -423,10 +423,10 @@ function askEdit(action, d){
   return '';
 }
 /* The server updates itself from GitHub when it is older than this (no laptop needed). Keep equal to BACKEND_V in backend/Code.gs. */
-const BACKEND_WANT = '2026-12-29a';
+const BACKEND_WANT = '2026-12-29b';
 function autoServerUpdate(v){
-  if(!v || v>=BACKEND_WANT) return; try{ if(sessionStorage.getItem('mm_su')===BACKEND_WANT) return; sessionStorage.setItem('mm_su',BACKEND_WANT); }catch(e){}
-  api('selfUpdate',{v:BACKEND_WANT},false).then(r=>{ if(r&&r.updated){ toast('Server updated ✓','ok'); setTimeout(()=>location.reload(),1500); } }).catch(e=>console.log('selfUpdate',e.message));
+  if(!v || v>=BACKEND_WANT || window._suBusy) return; window._suBusy=true;
+  api('selfUpdate',{v:BACKEND_WANT},false).then(r=>{ if(r&&r.updated&&r.backendV>=BACKEND_WANT){ try{ if(sessionStorage.getItem('mm_su')===BACKEND_WANT) return; sessionStorage.setItem('mm_su',BACKEND_WANT); }catch(e){} toast('Server updated ✓','ok'); setTimeout(()=>location.reload(),1200); } }).catch(e=>console.log('selfUpdate',e.message));
 }
 async function api(action, data={}, admin=true){
   if(!API || API.includes('PASTE_')) throw new Error('API URL is not set in config.js');
@@ -1867,7 +1867,9 @@ async function xmasCanvas(m, svc){
   if(!drawn){ x.fillStyle='#fee2e2'; x.fillRect(cx-R,cy-R,2*R,2*R); x.fillStyle='#b91c1c'; x.font='bold 130px Cairo, sans-serif'; x.textBaseline='middle'; x.fillText((m.Name||'?').trim().charAt(0).toUpperCase(),cx,cy+6); x.textBaseline='alphabetic'; }
   x.restore(); x.lineWidth=12; x.strokeStyle='#facc15'; x.beginPath(); x.arc(cx,cy,R+6,0,7); x.stroke();
   // santa hat on the photo
-  x.save(); x.translate(cx+70,cy-150); x.rotate(.35); x.fillStyle='#dc2626'; x.beginPath(); x.moveTo(-90,40); x.quadraticCurveTo(-20,-120,110,-60); x.lineTo(70,40); x.closePath(); x.fill(); x.fillStyle='#fff'; x.fillRect(-100,30,190,38); x.beginPath(); x.arc(115,-62,26,0,7); x.fill(); x.restore();
+  { const a=-0.95, rr=R+12; x.save(); x.translate(cx+rr*Math.cos(a), cy+rr*Math.sin(a)); x.rotate(a+Math.PI/2);
+    x.fillStyle='#dc2626'; x.beginPath(); x.moveTo(-85,-8); x.quadraticCurveTo(-30,-170,95,-130); x.lineTo(80,-8); x.closePath(); x.fill();
+    x.fillStyle='#fff'; x.beginPath(); x.roundRect?x.roundRect(-100,-26,195,34,17):x.rect(-100,-26,195,34); x.fill(); x.beginPath(); x.arc(100,-132,24,0,7); x.fill(); x.restore(); }
   x.fillStyle='#fff'; x.textAlign='center';
   x.font='bold 96px Cairo, sans-serif'; x.fillText('Merry Christmas',W/2,580);
   x.font='bold 64px Cairo, sans-serif'; x.fillStyle='#fde047'; x.fillText((m.Name||'').split(' ').slice(0,2).join(' '),W/2,670);
@@ -1888,7 +1890,7 @@ async function shareXmasCard(m, text, onDone){
 // The gift (servant page, the ?gift= link, and the leaders' app)
 let GIFT=null;
 function giftShow(info){
-  info=info||GIFT||(ME&&{ID:ME.ID,Name:ME.Name,Photo:ME.Photo,msg:(PUB&&PUB.xmasMsg)||'',tree:PUB&&PUB.xmas}); if(!info) return; GIFT=info;
+  info=info||GIFT||(ME&&{ID:ME.ID,Name:ME.Name,Photo:ME.Photo,msg:(ME&&ME.XmasMsg)||(PUB&&PUB.xmasMsg)||'',tree:PUB&&PUB.xmas}); if(!info) return; GIFT=info;
   const first=(info.Name||'').split(' ')[0]; const [v,ref]=verseFor(info.ID);
   const d=document.createElement('div'); d.className='gift'; d.id='giftOv';
   d.innerHTML=`<div class="snows">${Array.from({length:16},(_,i)=>`<i class="snow" style="left:${(i*6+2)%100}%;--s:${(i*0.41)%2.5}s;--t:${5+i%4}s">❄</i>`).join('')}</div>
@@ -1931,10 +1933,10 @@ function xmasAdmin(){
   if(!GIFT_ON) return ''; const tree=S.xmas||{on:[],total:0}; const onIds=(tree.on||[]).map(p=>p.ID);
   const left=S.members.filter(m=>m.Status!=='Inactive'&&!onIds.includes(m.ID));
   return xmasTreeCard(tree,{big:true, extra:`
-    <div class="xadm"><b>✍️ Your words inside the gift</b><textarea class="in mt8" id="xMsg" rows="3" dir="auto" placeholder="e.g. Thank you for every Sunday you came … ">${esc(S.settings.XMAS_MSG||'')}</textarea>
+    <div class="xadm"><b>✍️ Message for everyone</b><div class="small" style="opacity:.85">Shows inside every gift — unless you wrote a personal one (📷 Personal cards).</div><textarea class="in mt8" id="xMsg" rows="3" dir="auto" placeholder="e.g. Thank you for every Sunday you came … ">${esc(S.settings.XMAS_MSG||'')}</textarea>
     <button class="btn sm ghost mt8" onclick="xmasSaveMsg(this)">Save words</button></div>
     <button class="btn block big xbtn mt12" onclick="xmasSendGifts()">🎁 Send the gift to every servant (one by one)</button>
-    <button class="btn block mt8 gsave" onclick="xmasCards()">📷 Send personal Christmas cards (picture)</button>
+    <button class="btn block mt8 gsave" onclick="xmasCards()">💌 Personal message + picture card</button>
     ${left.length?`<button class="btn block mt8 gsave" onclick="xmasRemind()">🔔 Remind the ${left.length} not on the tree yet</button>`:'<div class="xme">🎉 Everyone is on the tree!</div>'}`});
 }
 async function xmasSaveMsg(b){ S.settings=await run(b,()=>api('saveSettings',{settings:{XMAS_MSG:$('#xMsg').value.trim()}})); saveCache(); toast('Saved ✓','ok'); }
@@ -1945,11 +1947,20 @@ function xmasRemind(){ const onIds=((S.xmas&&S.xmas.on)||[]).map(p=>p.ID);
   startQueue('🔔 Christmas tree reminder','xmas_rem_'+todayStr(), ppl.map(m=>({id:m.ID,name:m.Name,phone:m.Phone,msg:`Hi ${(m.Name||'').split(' ')[0]} 👋\n🎄 شجرة ماراثون بتتملي… وفاضل مكانك عليها!\nافتح هديتك وعلّق كورتك 🎁\n${giftUrl(m.ID)}`}))); }
 function xmasCards(){
   const act=S.members.filter(m=>m.Status!=='Inactive').sort((a,b)=>a.Name.localeCompare(b.Name)); const sent=qSent('xmas_card');
-  modal(`${mhead('📷 Personal Christmas cards')}<p class="small">Each servant gets a picture card with their name and photo. Tap Share, then pick the person in WhatsApp.</p>
-   <div class="list">${act.map(m=>`<div class="it" style="cursor:default">${avatar(m)}<div class="grow"><div class="nm">${esc(m.Name)}</div></div>${sent.includes(m.ID)?'<span class="pill p-Confirmed">✓ Sent</span>':''}<button class="btn sm ok" onclick="xmasCardOne('${m.ID}')">Share</button></div>`).join('')}</div>`);
+  modal(`${mhead('📷 Personal Christmas cards')}<p class="small">Pick a servant, write a personal message to them, and send it with a picture card of their name and photo. Then pick the person in WhatsApp.</p>
+   <div class="list">${act.map(m=>`<div class="it" style="cursor:default">${avatar(m)}<div class="grow"><div class="nm">${esc(m.Name)}</div></div>${sent.includes(m.ID)?'<span class="pill p-Confirmed">✓ Sent</span>':''}${(S.settings&&S.settings['XMAS_MSG_'+m.ID])?'<span title="Has a personal message">💌</span>':''}<button class="btn sm ok" onclick="xmasCardOne('${m.ID}')">Send</button></div>`).join('')}</div>`);
 }
-function xmasCardOne(id){ const m=S.members.find(x=>x.ID===id); if(!m) return;
-  shareXmasCard(m, `🎄 Merry Christmas ${(m.Name||'').split(' ')[0]}!\nعندك هدية كمان في الأبليكيشن 🎁\n${giftUrl(m.ID)}`, ()=>{ qMark('xmas_card',m.ID); }); }
+function xmasCardOne(id){ const m=S.members.find(x=>x.ID===id); if(!m) return; const first=(m.Name||'').split(' ')[0];
+  const cur=(S.settings&&S.settings['XMAS_MSG_'+m.ID])||'';
+  modal(`${mhead('💌 Personal message')}<div class="row" style="gap:10px">${avatar(m)}<div><div class="nm">${esc(m.Name)}</div><div class="sub">Goes with the card on WhatsApp, and inside ${esc(first)}'s gift</div></div></div>
+    <textarea class="in mt12" id="pMsg" rows="5" dir="auto" placeholder="اكتب رسالتك لـ ${esc(first)} …">${esc(cur)}</textarea>
+    <div class="small muted mt8">Leave it empty to use the message for everyone.</div>
+    <button class="btn ok block big mt12" onclick="xmasCardGo('${m.ID}',this)">📷 Make the card & send</button>`); }
+async function xmasCardGo(id,b){ const m=S.members.find(x=>x.ID===id); const msg=$('#pMsg').value.trim(); const first=(m.Name||'').split(' ')[0];
+  const old=(S.settings&&S.settings['XMAS_MSG_'+m.ID])||'';
+  if(msg!==old){ try{ S.settings=await run(b,()=>api('saveSettings',{settings:{['XMAS_MSG_'+m.ID]:msg}})); saveCache(); }catch(e){ return; } }
+  closeModal(); const general=(S.settings&&S.settings.XMAS_MSG)||'';
+  shareXmasCard(m, `🎄 Merry Christmas ${first}!\n\n${msg||general}${(msg||general)?'\n\n':''}عندك هدية كمان في الأبليكيشن 🎁\n${giftUrl(m.ID)}`, ()=>{ qMark('xmas_card',m.ID); }); }
 
 /* ---- Put the app on the phone's home screen ---- */
 let INSTALL_EVT=null; window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); INSTALL_EVT=e; });
