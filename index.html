@@ -267,6 +267,12 @@ img.av{object-fit:cover;background:#e5e7eb}
 .treetab.big{background:linear-gradient(90deg,#facc15,#f59e0b);color:#450a0a;padding:16px;animation:ttb 1.2s ease-in-out infinite}.treetab.big .tti{width:60px;height:60px;background:#fff}.treetab.big b{font-size:19px}.treetab.big small{color:#7c2d12}.treetab.big .tta{color:#450a0a}
 @keyframes ttb{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .landed{margin-top:10px;font-weight:800;color:#fde047;font-size:17px;animation:nyIn .6s 2s both}
+.gift .g2 .treetab.big{position:sticky;bottom:14px;z-index:5;padding:18px 16px;box-shadow:0 0 0 0 rgba(250,204,21,.8),0 10px 30px rgba(0,0,0,.5);animation:ttb 1.2s ease-in-out infinite,ttg 1.6s ease-out infinite}
+.gift .g2 .treetab.big b{font-size:21px}.gift .g2 .treetab.big .tti{width:66px;height:66px}.gift .g2 .treetab.big .tti svg{width:44px;height:44px}
+.gift .g2 .treetab.big .tta{font-size:30px;animation:tta 1s ease-in-out infinite}
+@keyframes ttg{0%{box-shadow:0 0 0 0 rgba(250,204,21,.85),0 10px 30px rgba(0,0,0,.5)}100%{box-shadow:0 0 0 18px rgba(250,204,21,0),0 10px 30px rgba(0,0,0,.5)}}
+@keyframes tta{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+.gift .g2 .tthint{font-size:16px;font-weight:800;color:#fde047;margin-top:16px;animation:tth 1s ease-in-out infinite}@keyframes tth{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 .treetab{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:16px;background:#fff;color:#14532d;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;animation:ttp 1.6s ease-in-out infinite}
 .treetab .tti{width:48px;height:48px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;flex:none}
 .treetab b{display:block;font-size:17px}.treetab small{display:block;font-size:13px;color:#166534;font-weight:600}.treetab .tta{margin-left:auto;font-size:22px;font-weight:800;color:#b91c1c}
@@ -345,7 +351,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29ze';
+const APP_V = '2026-12-29zf';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1934,7 +1940,7 @@ function giftBody(info){ const first=info.First||(info.Name||'').split(' ')[0]; 
      <div class="gv" dir="rtl">«${esc(v)}»<small>${esc(ref)}</small></div>
      ${info.msg?`<div class="gm" dir="auto">${esc(info.msg)}</div>`:''}
      <div class="gy">✨ Happy New Year 2027 ✨</div></div>
-     ${info.noHang?`<div class="small" style="margin-top:14px;font-weight:700">👇 See all the servants on the Marathon tree</div><button class="treetab big mt8" onclick="giftClose()"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>🎄 Open the servants' tree</b><small>شوف كور الخدام على شجرة ماراثون</small></span><span class="tta">➜</span></button>`:`<div class="small" style="margin-top:14px;font-weight:700">👇 Your ornament is ready — see it on the tree</div><button class="treetab big mt8" id="gHang" onclick="giftHang(this)"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>🎄 See my ornament on the tree</b><small>كورتك متعلّقة باسمك — دوس وشوفها</small></span><span class="tta">➜</span></button>
+     ${info.noHang?`<div class="tthint">👇 Tap here to see the Marathon tree 👇</div><button class="treetab big mt8" onclick="giftClose()"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>🎄 Open the servants' tree</b><small>شوف كور الخدام على شجرة ماراثون</small></span><span class="tta">➜</span></button>`:`<div class="tthint">👇 Tap here to see your ornament on the tree 👇</div><button class="treetab big mt8" id="gHang" onclick="giftHang(this)"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>🎄 Open the tree</b><small>دوس هنا وشوف كورتك على الشجرة</small></span><span class="tta">➜</span></button>
      <button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button>`}`; }
 function giftClose(){ const d=$('#giftOv'); if(d) d.remove(); if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} } if(Q.get('gift')){ if(GIFT&&GIFT.tree) $('#main').innerHTML=xmasTreeCard(GIFT.tree,{meId:GIFT.ID}); return; } if(Q.has('lgift')){ if(GIFT&&GIFT.tree) $('#main').innerHTML=xmasTreeCard(GIFT.tree,{meId:GIFT.ID,big:true}); return; } if(GIFT&&GIFT.leader&&S){ if(GIFT.tree) S.xmas=GIFT.tree; render(); return; } if(ME&&PUB) renderJoin(); }
 async function giftOpen(){ const d=$('#giftOv'); if(!d||d.classList.contains('opened')) return;
