@@ -289,7 +289,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 .gm{margin-top:14px;padding:12px;background:#fef9c3;border-radius:12px;white-space:pre-wrap;font-weight:600}.gy{margin-top:14px;font-weight:800;color:#b45309}
 .xbtn{background:linear-gradient(90deg,#facc15,#f59e0b)!important;color:#450a0a!important;font-weight:800!important;border:0!important}
 .gsave{background:rgba(255,255,255,.15)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important}
-.xcard{background:linear-gradient(180deg,rgba(20,83,45,.62),rgba(5,46,22,.80) 70%,rgba(5,46,22,.92)),url(xmas-bg.jpg) center top/cover!important;color:#fff;text-align:center;position:relative;overflow:hidden}.xcard>*{position:relative}.xcard .snows{position:absolute;inset:0;pointer-events:none;z-index:0}.xcard h3,.xcard .small{text-shadow:0 1px 4px rgba(0,0,0,.6)}.xcard .row{text-align:left}
+.xcard{background:linear-gradient(180deg,rgba(153,27,27,.55),rgba(91,14,24,.72) 60%,rgba(60,8,16,.9)),url(xmas-bg.jpg) center top/cover!important;color:#fff;text-align:center;position:relative;overflow:hidden}.xcard>*{position:relative}.xcard .snows{position:absolute;inset:0;pointer-events:none;z-index:0}.xcard h3,.xcard .small{text-shadow:0 1px 4px rgba(0,0,0,.6)}.xcard .row{text-align:left}
 .xcnt{background:#facc15;color:#450a0a;font-weight:800;border-radius:20px;padding:2px 10px}
 .xtree{width:100%;max-width:340px;margin:6px auto 0;display:block}.xtree .lt{animation:tw 1.4s var(--d) infinite alternate}.xtree .orn{animation:oIn .6s var(--d) both;transform-box:fill-box;transform-origin:center}.xtree .orn.me circle:first-of-type{filter:drop-shadow(0 0 6px #fde047)}
 .xtree .tstar{animation:tw 1.2s infinite alternate}
@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29l';
+const APP_V = '2026-12-29m';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1920,7 +1920,7 @@ function giftShow(info){
   const d=document.createElement('div'); d.className='gift'; d.id='giftOv';
   d.innerHTML=`<div class="snows">${Array.from({length:16},(_,i)=>`<i class="snow" style="left:${(i*6+2)%100}%;--s:${(i*0.41)%2.5}s;--t:${5+i%4}s">❄</i>`).join('')}</div>
    <button class="gx" onclick="giftClose()">✕</button>
-   <div class="g1"><div class="gt">🎁 ${esc(first)}, you have a Christmas gift</div><div class="gs">عندك هدية كريسماس — دوس عليها وافتحها</div>
+   <div class="g1"><div class="gt">${info.fresh?'💌 '+esc(first)+', you have a personal Christmas message':'🎁 '+esc(first)+', you have a Christmas gift'}</div><div class="gs">عندك هدية كريسماس — دوس عليها وافتحها</div>
      <div class="gbox" onclick="giftOpen()"><div class="glid"><i></i></div><div class="gbody"><i></i></div></div><div class="gs" style="margin-top:8px">👆 Tap the gift</div></div>
    <div class="g2 hidden"><div class="gcard"><div class="gh">🎄 Merry Christmas, ${esc(first)}!</div>
      <div class="gv" dir="rtl">«${esc(v)}»<small>${esc(ref)}</small></div>
@@ -1949,7 +1949,11 @@ async function viewGift(id){
   catch(e){ $('#main').innerHTML=`<div class="card empty">${esc(e.message)}<br><br><a class="btn" href="${joinUrl()}">Open the servants' page</a></div>`; }
 }
 // Servant page: show the gift once (after the 2027 splash)
-function giftAuto(){ if(!GIFT_ON||!ME||!PUB) return; try{ if(localStorage.getItem('mm_gift_'+ME.ID)) return; }catch(e){}
+function pmsgKey(){ let h=0; String(ME&&ME.XmasMsg||'').split('').forEach(c=>h=(h*31+c.charCodeAt(0))%1000000007); return 'mm_pmsg_'+ME.ID+'_'+h; }
+function giftAuto(){ if(!GIFT_ON||!ME||!PUB) return;
+  if(ME.XmasMsg){ let seen=false; try{ seen=!!localStorage.getItem(pmsgKey()); }catch(e){}
+    if(!seen){ if($('#giftOv')) return; setTimeout(()=>{ if($('#giftOv')) return; try{ localStorage.setItem(pmsgKey(),'1'); }catch(e){} giftShow(Object.assign({ID:ME.ID,Name:ME.Name,Photo:ME.Photo,msg:ME.XmasMsg,tree:PUB.xmas},{fresh:true})); }, 3400); return; } }
+  try{ if(localStorage.getItem('mm_gift_'+ME.ID)) return; }catch(e){}
   if(PUB.xmas&&PUB.xmas.on&&PUB.xmas.on.some(p=>p.ID===ME.ID)) return; if($('#giftOv')) return; setTimeout(()=>{ if(!$('#giftOv')) giftShow(); }, 3400); }
 
 /* ---- Leaders' app: Christmas panel ---- */
@@ -1973,8 +1977,8 @@ function xmasRemind(){ const onIds=((S.xmas&&S.xmas.on)||[]).map(p=>p.ID);
   startQueue('🔔 Christmas tree reminder','xmas_rem_'+todayStr(), ppl.map(m=>({id:m.ID,name:m.Name,phone:m.Phone,msg:`🎄 Merry Christmas ${(m.Name||'').split(' ')[0]}!\nشجرة ماراثون بتتملي… وفاضل مكانك عليها\nGet your gift here 🎁\n${giftUrl(m.ID)}`}))); }
 function xmasCards(){
   const act=S.members.filter(m=>m.Status!=='Inactive').sort((a,b)=>a.Name.localeCompare(b.Name)); const sent=qSent('xmas_card');
-  modal(`${mhead('📷 Personal Christmas cards')}<p class="small">Pick a servant, write a personal message to them, and send it with a picture card of their name and photo. Then pick the person in WhatsApp.</p>
-   <div class="list">${act.map(m=>`<div class="it" style="cursor:default">${avatar(m)}<div class="grow"><div class="nm">${esc(m.Name)}</div></div>${sent.includes(m.ID)?'<span class="pill p-Confirmed">✓ Sent</span>':''}${(S.settings&&S.settings['XMAS_MSG_'+m.ID])?'<span title="Has a personal message">💌</span>':''}<button class="btn sm ok" onclick="xmasCardOne('${m.ID}')">Send</button></div>`).join('')}</div>`);
+  modal(`${mhead('📷 Personal Christmas cards')}<p class="small">Pick a servant, write a personal message to them, and send it with a picture card of their name and photo. Then pick the person in WhatsApp.<br>🎄 = already opened the gift. They still get your message: the gift pops up again with it next time they open their profile.</p>
+   <div class="list">${act.map(m=>`<div class="it" style="cursor:default">${avatar(m)}<div class="grow"><div class="nm">${esc(m.Name)}</div></div>${sent.includes(m.ID)?'<span class="pill p-Confirmed">✓ Sent</span>':''}${((S.xmas&&S.xmas.on)||[]).some(p=>p.ID===m.ID)?'<span title="Already on the tree">🎄</span>':''}${(S.settings&&S.settings['XMAS_MSG_'+m.ID])?'<span title="Has a personal message">💌</span>':''}<button class="btn sm ok" onclick="xmasCardOne('${m.ID}')">Send</button></div>`).join('')}</div>`);
 }
 function xmasCardOne(id){ const m=S.members.find(x=>x.ID===id); if(!m) return; const first=(m.Name||'').split(' ')[0];
   const cur=(S.settings&&S.settings['XMAS_MSG_'+m.ID])||'';
