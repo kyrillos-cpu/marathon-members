@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29p';
+const APP_V = '2026-12-29q';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -757,7 +757,7 @@ function vDash(){
   const teamCounts = S.teams.map(tm=>({n:tm.Name,c:tm.Color,v:active.filter(m=>split(m.Teams).includes(tm.Name)).length}));
   const maxT = Math.max(1,...teamCounts.map(x=>x.v));
   return `${XMAS_ON?XBANNER:''}
-  <h2>Welcome 👋</h2>
+  <h2 onclick="whoAmI(null,true)" style="cursor:pointer">Welcome${myLeader()?' '+esc(myLeader().short):''} 👋</h2>
   ${xmasAdmin()}
   ${annCard()}
   ${cancelCard()}
@@ -1920,7 +1920,7 @@ async function shareXmasCard(m, text, onDone){
 let GIFT=null;
 function giftShow(info){
   info=info||GIFT||(ME&&{ID:ME.ID,Name:ME.Name,Photo:ME.Photo,msg:(ME&&ME.XmasMsg)||(PUB&&PUB.xmasMsg)||'',tree:PUB&&PUB.xmas}); if(!info) return; GIFT=info;
-  const first=(info.Name||'').split(' ')[0]; const [v,ref]=verseFor(info.ID);
+  const first=info.First||(info.Name||'').split(' ')[0]; const [v,ref]=verseFor(info.ID);
   const d=document.createElement('div'); d.className='gift'; d.id='giftOv';
   d.innerHTML=`<div class="snows">${Array.from({length:16},(_,i)=>`<i class="snow" style="left:${(i*6+2)%100}%;--s:${(i*0.41)%2.5}s;--t:${5+i%4}s">❄</i>`).join('')}</div>
    <button class="gx" onclick="giftClose()">✕</button>
@@ -1961,8 +1961,14 @@ function giftAuto(){ if(!GIFT_ON||!ME||!PUB) return;
   if(PUB.xmas&&PUB.xmas.on&&PUB.xmas.on.some(p=>p.ID===ME.ID)) return; if($('#giftOv')) return; setTimeout(()=>{ if(!$('#giftOv')) giftShow(); }, 3400); }
 
 /* ---- Leaders' app: Christmas panel ---- */
-function leaderGiftAuto(){ if(!GIFT_ON) return; try{ if(localStorage.getItem('mm_gift_LEADER')) return; }catch(e){}
-  setTimeout(()=>{ if(!$('#giftOv')) giftShow({ID:'LEADER',Name:'Leader',msg:'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree:S&&S.xmas}); },3400); }
+/* ---- The leaders (all use the leaders' code) ---- */
+const LEADERS=[{full:'Kyrillos Moussa',short:'Kyrillos'},{full:'Fr. Mina Atta',short:'Abouna Mina'},{full:'Dr. Phoebe',short:'Dr. Phoebe'}];
+function myLeader(){ try{ const n=localStorage.getItem('mm_leader'); return LEADERS.find(l=>l.full===n)||null; }catch(e){ return null; } }
+function whoAmI(cb, force){ const me=myLeader(); if(me&&!force){ cb&&cb(me); return; }
+  window._pickLeader=(i)=>{ try{ localStorage.setItem('mm_leader',LEADERS[i].full); }catch(e){} closeModal(); if(typeof render==='function'&&S) render(); cb&&cb(LEADERS[i]); };
+  modal(`${mhead('👋 Who is using the app?')}<p class="small">So the app greets you by name. Asked once on this phone.</p>${LEADERS.map((l,i)=>`<button class="btn block big mt8" onclick="_pickLeader(${i})">${esc(l.full)}</button>`).join('')}`); }
+function leaderGiftAuto(){ setTimeout(()=>whoAmI(me=>{ if(!GIFT_ON) return; try{ if(localStorage.getItem('mm_gift_LEADER')) return; }catch(e){}
+  if(!$('#giftOv')) giftShow({ID:'LEADER',Name:me.full,First:me.short,msg:'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree:S&&S.xmas}); }),3400); }
 function xmasAdmin(){
   if(!GIFT_ON) return ''; const tree=S.xmas||{on:[],total:0}; const onIds=(tree.on||[]).map(p=>p.ID);
   const left=S.members.filter(m=>m.Status!=='Inactive'&&!onIds.includes(m.ID));
