@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29q';
+const APP_V = '2026-12-29r';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1962,7 +1962,7 @@ function giftAuto(){ if(!GIFT_ON||!ME||!PUB) return;
 
 /* ---- Leaders' app: Christmas panel ---- */
 /* ---- The leaders (all use the leaders' code) ---- */
-const LEADERS=[{full:'Kyrillos Moussa',short:'Kyrillos'},{full:'Fr. Mina Atta',short:'Abouna Mina'},{full:'Dr. Phoebe',short:'Dr. Phoebe'}];
+const LEADERS=[{full:'Kyrillos Moussa',short:'Kyrillos'},{full:'Fr. Mina Atta',short:'Abouna Mina'},{full:'Dr. Phoebe Latif',short:'Dr. Phoebe'}];
 function myLeader(){ try{ const n=localStorage.getItem('mm_leader'); return LEADERS.find(l=>l.full===n)||null; }catch(e){ return null; } }
 function whoAmI(cb, force){ const me=myLeader(); if(me&&!force){ cb&&cb(me); return; }
   window._pickLeader=(i)=>{ try{ localStorage.setItem('mm_leader',LEADERS[i].full); }catch(e){} closeModal(); if(typeof render==='function'&&S) render(); cb&&cb(LEADERS[i]); };
