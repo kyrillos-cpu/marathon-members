@@ -345,7 +345,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29zd';
+const APP_V = '2026-12-29ze';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1857,7 +1857,7 @@ function xmasTreeSvg(tree, meId, big){
     return `<g class="orn${me?' me':''}${me&&drop?' drop':''}" style="--d:${(i%12)*.1}s">${me?`<circle class="burst" cx="${x}" cy="${y}" r="${R+4}" fill="none" stroke="#fde047" stroke-width="3"/>`:''}<g class="sw">
       <line x1="${x}" y1="${y-R-9}" x2="${x}" y2="${y-R-3}" stroke="#fde68a" stroke-width="1.5"/>
       <rect x="${x-R*.32}" y="${y-R-4}" width="${R*.64}" height="5" rx="1.5" fill="#d4a017"/>
-      ${p.Photo?`<clipPath id="oc${i}"><circle cx="${x}" cy="${y}" r="${R-2}"/></clipPath><circle cx="${x}" cy="${y}" r="${R}" fill="${ORN_C[ci]}" stroke="${me?'#fff':ORN_C[ci]}" stroke-width="${me?3:1}"/><image href="${photoUrl(p.Photo,96)}" x="${x-R+2}" y="${y-R+2}" width="${2*R-4}" height="${2*R-4}" preserveAspectRatio="xMidYMid slice" clip-path="url(#oc${i})"/><circle cx="${x}" cy="${y}" r="${R-2}" fill="none" stroke="${ORN_C[ci]}" stroke-width="3"/><ellipse cx="${x-R*.35}" cy="${y-R*.45}" rx="${R*.3}" ry="${R*.16}" fill="#fff" opacity=".45"/>`
+      ${p.Photo?`<clipPath id="oc${i}"><circle cx="${x}" cy="${y}" r="${R-2}"/></clipPath><circle cx="${x}" cy="${y}" r="${R}" fill="${ORN_C[ci]}" stroke="${me?'#fff':ORN_C[ci]}" stroke-width="${me?3:1}"/><foreignObject x="${x-R+2}" y="${y-R+2}" width="${2*R-4}" height="${2*R-4}"><img src="${photoUrl(p.Photo,120)}" alt="" style="display:block;width:100%;height:100%;border-radius:50%;object-fit:cover" onerror="this.style.display='none'"></foreignObject><circle cx="${x}" cy="${y}" r="${R-2}" fill="none" stroke="${ORN_C[ci]}" stroke-width="3"/><ellipse cx="${x-R*.35}" cy="${y-R*.45}" rx="${R*.3}" ry="${R*.16}" fill="#fff" opacity=".45"/>`
       :`<circle cx="${x}" cy="${y}" r="${R}" fill="url(#og${ci})" stroke="${me?'#fff':'rgba(0,0,0,.15)'}" stroke-width="${me?3:1}"/>
       <path d="M${x-R*.7} ${y+R*.15} Q${x} ${y+R*.45} ${x+R*.7} ${y+R*.15}" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/>`}
       ${me||big||!p.Photo?`<text x="${x}" y="${y+R+(me?15:11)}" text-anchor="middle" font-size="${me?13:9}" font-weight="800" fill="#fff" stroke="#14532d" stroke-width="3" paint-order="stroke">${esc(p.Name)}</text>`:''}</g></g>`; }).join('');
