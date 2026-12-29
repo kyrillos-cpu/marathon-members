@@ -11,7 +11,7 @@
  ****************************************************************/
 
 const ADMIN_CODE = 'CHANGE-ME';   // leaders' access code
-const BACKEND_V = '2026-12-29d';   // bump on every backend change — the app updates the server by itself
+const BACKEND_V = '2026-12-29e';   // bump on every backend change — the app updates the server by itself
 
 const SHEETS = {
   Members:    ['ID','Name','Phone','Teams','Role','Church','JoinDate','Status','Notes','CreatedAt','Email','Photo'],
@@ -89,6 +89,7 @@ function route_(action, d, code) {
       if (d.Status === 'Going') writeObj_('RSVP', { SessionID: d.SessionID, MemberID: m.ID, Status: 'Going', At: now_() });
       return { me: lookupMember_(d), pub: publicMissions_() }; },
     imageData: imageData_,
+    leaderGift: d => ({ msg: settings_()['XMAS_MSG_L' + Number(d.i || 0)] || '' }),
     selfUpdate: selfUpdate_,
     gift: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found');
       const st = settings_(); return { ID: m.ID, Name: m.Name, Photo: m.Photo || '', msg: st['XMAS_MSG_' + m.ID] || st.XMAS_MSG || '', tree: xmasTree_() }; },

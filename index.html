@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29t';
+const APP_V = '2026-12-29u';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -434,7 +434,7 @@ function askEdit(action, d){
   return '';
 }
 /* The server updates itself from GitHub when it is older than this (no laptop needed). Keep equal to BACKEND_V in backend/Code.gs. */
-const BACKEND_WANT = '2026-12-29d';
+const BACKEND_WANT = '2026-12-29e';
 function autoServerUpdate(v){
   if(!v || v>=BACKEND_WANT || window._suBusy) return; window._suBusy=true;
   api('selfUpdate',{v:BACKEND_WANT},false).then(r=>{ window._suBusy=false; if(r&&r.updated&&!(r.backendV>=BACKEND_WANT)){ window._suTry=(window._suTry||0)+1; if(window._suTry<4) setTimeout(()=>autoServerUpdate(v),90000); return; } if(r&&r.updated&&r.backendV>=BACKEND_WANT){ try{ if(sessionStorage.getItem('mm_su')===BACKEND_WANT) return; sessionStorage.setItem('mm_su',BACKEND_WANT); }catch(e){} toast('Server updated ✓','ok'); setTimeout(()=>location.reload(),1200); } }).catch(e=>console.log('selfUpdate',e.message));
@@ -1970,16 +1970,25 @@ function whoAmI(cb, force){ const me=myLeader(); if(me&&!force){ cb&&cb(me); ret
   modal(`${mhead('👋 Who is using the app?')}<p class="small">So the app greets you by name. Asked once on this phone.</p>${LEADERS.map((l,i)=>`<button class="btn block big mt8" onclick="_pickLeader(${i})">${esc(l.full)}</button>`).join('')}`); }
 // A leader's gift sent by link (no code needed — shows only the gift and the servants' tree)
 async function viewLeaderGift(i){ const l=LEADERS[i]||LEADERS[0]; $('#hdrSub').textContent='Christmas gift'; $('#main').innerHTML='<div class="empty">🎁 Getting your gift…</div>';
-  let tree={on:[],total:0}; try{ const pub=await api('publicMissions',{},false); tree=pub.xmas||tree; }catch(e){}
-  GIFT=null; giftShow({ID:'LEADER',Name:l.full,First:l.short,msg:'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree});
+  let tree={on:[],total:0}, msg=''; try{ const pub=await api('publicMissions',{},false); tree=pub.xmas||tree; }catch(e){} try{ msg=(await api('leaderGift',{i},false)).msg||''; }catch(e){}
+  GIFT=null; giftShow({ID:'LEADER',Name:l.full,First:l.short,msg:msg||'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree});
   $('#main').innerHTML=xmasTreeCard(tree,{big:true}); }
 function leaderGiftUrl(i){ return baseUrl()+'?lgift='+i; }
 function xmasLeaders(){ const me=myLeader();
   modal(`${mhead('⭐ Gift for the leaders')}<p class="small">Each leader gets their own gift link — no code needed. It shows only the gift and the servants' tree.</p>
    <div class="list">${LEADERS.map((l,i)=>{ const t=`🎄 Merry Christmas ${l.short}!\nGet your gift here 🎁\n${leaderGiftUrl(i)}`; const sent=qSent('xmas_leaders').includes('L'+i);
-     return `<div class="it" style="cursor:default"><div class="av" style="background:#b91c1c">⭐</div><div class="grow"><div class="nm">${esc(l.full)}${me&&me.full===l.full?' <span class="badge">You</span>':''}</div><div class="sub">${l.phone?esc(l.phone):'Pick the chat in WhatsApp'}</div></div>${sent?'<span class="pill p-Confirmed">✓ Sent</span>':''}<a class="btn sm ok" target="_blank" href="${l.phone?waLink(l.phone,t):'https://wa.me/?text='+encodeURIComponent(t)}" onclick="qMark('xmas_leaders','L${i}');setTimeout(xmasLeaders,400)">Send</a></div>`; }).join('')}</div>`); }
+     return `<div class="it" style="cursor:default"><div class="av" style="background:#b91c1c">⭐</div><div class="grow"><div class="nm">${esc(l.full)}${me&&me.full===l.full?' <span class="badge">You</span>':''}</div><div class="sub">${l.phone?esc(l.phone):'Pick the chat in WhatsApp'}</div></div>${sent?'<span class="pill p-Confirmed">✓ Sent</span>':''}${(S.settings&&S.settings['XMAS_MSG_L'+i])?'<span title="Has a personal message">💌</span>':''}<button class="btn sm ok" onclick="xmasLeaderOne(${i})">Send</button></div>`; }).join('')}</div>`); }
+function xmasLeaderOne(i){ const l=LEADERS[i]; const cur=(S.settings&&S.settings['XMAS_MSG_L'+i])||'';
+  modal(`${mhead('💌 Message for '+esc(l.short))}<div class="sub">Shows only inside ${esc(l.short)}'s gift — WhatsApp gets just the short line and the gift link</div>
+    <textarea class="in mt12" id="lMsg" rows="5" dir="auto" placeholder="اكتب رسالتك لـ ${esc(l.short)} …">${esc(cur)}</textarea>
+    <div class="small muted mt8">Leave it empty to use the general thank-you words.</div>
+    <button class="btn ok block big mt12" onclick="xmasLeaderGo(${i},this)">💾 Save & open WhatsApp</button>`); }
+async function xmasLeaderGo(i,b){ const l=LEADERS[i], msg=$('#lMsg').value.trim(), old=(S.settings&&S.settings['XMAS_MSG_L'+i])||'';
+  if(msg!==old){ try{ S.settings=await run(b,()=>api('saveSettings',{settings:{['XMAS_MSG_L'+i]:msg}})); saveCache(); }catch(e){ return; } }
+  const t=`🎄 Merry Christmas ${l.short}!\nGet your gift here 🎁\n${leaderGiftUrl(i)}`; qMark('xmas_leaders','L'+i);
+  modal(`${mhead('Saved ✓')}<p class="small">Now send ${esc(l.short)} the gift link.</p><a class="btn ok block big" target="_blank" href="${l.phone?waLink(l.phone,t):'https://wa.me/?text='+encodeURIComponent(t)}" onclick="setTimeout(xmasLeaders,400)">📲 Open WhatsApp</a>`); }
 function leaderGiftAuto(){ setTimeout(()=>whoAmI(me=>{ if(!GIFT_ON) return; try{ if(localStorage.getItem('mm_gift_LEADER')) return; }catch(e){}
-  if(!$('#giftOv')) giftShow({ID:'LEADER',Name:me.full,First:me.short,msg:'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree:S&&S.xmas}); }),3400); }
+  if(!$('#giftOv')) giftShow({ID:'LEADER',Name:me.full,First:me.short,msg:(S&&S.settings&&S.settings['XMAS_MSG_L'+LEADERS.indexOf(me)])||'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree:S&&S.xmas}); }),3400); }
 function xmasAdmin(){
   if(!GIFT_ON) return ''; const tree=S.xmas||{on:[],total:0}; const onIds=(tree.on||[]).map(p=>p.ID);
   const left=S.members.filter(m=>m.Status!=='Inactive'&&!onIds.includes(m.ID));
