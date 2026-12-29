@@ -289,7 +289,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 .gm{margin-top:14px;padding:12px;background:#fef9c3;border-radius:12px;white-space:pre-wrap;font-weight:600}.gy{margin-top:14px;font-weight:800;color:#b45309}
 .xbtn{background:linear-gradient(90deg,#facc15,#f59e0b)!important;color:#450a0a!important;font-weight:800!important;border:0!important}
 .gsave{background:rgba(255,255,255,.15)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important}
-.xcard{background:linear-gradient(180deg,rgba(153,27,27,.55),rgba(91,14,24,.72) 60%,rgba(60,8,16,.9)),url(xmas-bg.jpg) center top/cover!important;color:#fff;text-align:center;position:relative;overflow:hidden}.xcard>*{position:relative}.xcard .snows{position:absolute;inset:0;pointer-events:none;z-index:0}.xcard h3,.xcard .small{text-shadow:0 1px 4px rgba(0,0,0,.6)}.xcard .row{text-align:left}
+.xcard{background:linear-gradient(180deg,rgba(153,27,27,.55),rgba(91,14,24,.72) 60%,rgba(60,8,16,.9)),url(xmas-bg.jpg?v=2) center top/cover!important;color:#fff;text-align:center;position:relative;overflow:hidden}.xcard>*{position:relative}.xcard .snows{position:absolute;inset:0;pointer-events:none;z-index:0}.xcard h3,.xcard .small{text-shadow:0 1px 4px rgba(0,0,0,.6)}.xcard .row{text-align:left}
 .xcnt{background:#facc15;color:#450a0a;font-weight:800;border-radius:20px;padding:2px 10px}
 .xtree{width:100%;max-width:340px;margin:6px auto 0;display:block}.xtree .lt{animation:tw 1.4s var(--d) infinite alternate}.xtree .orn{animation:oIn .6s var(--d) both;transform-box:fill-box;transform-origin:center}.xtree .orn.me circle:first-of-type{filter:drop-shadow(0 0 6px #fde047)}
 .xtree .tstar{animation:tw 1.2s infinite alternate}
@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29n';
+const APP_V = '2026-12-29o';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
