@@ -336,7 +336,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29c';
+const APP_V = '2026-12-29d';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1823,12 +1823,7 @@ function nySplash(){
 const GIFT_ON = todayStr()<='2027-01-10';
 function giftUrl(id){ return baseUrl()+'?gift='+encodeURIComponent(id); }
 const VERSES = [
-  ['لأنه ولد لكم اليوم في مدينة داود مخلص هو المسيح الرب','لوقا ٢: ١١'],
-  ['المجد لله في الأعالي، وعلى الأرض السلام، وبالناس المسرة','لوقا ٢: ١٤'],
-  ['لأنه يولد لنا ولد ونعطى ابنا … ويدعى اسمه عجيبا، مشيرا، إلها قديرا، أبا أبديا، رئيس السلام','إشعياء ٩: ٦'],
-  ['هوذا العذراء تحبل وتلد ابنا ويدعون اسمه عمانوئيل الذي تفسيره الله معنا','متى ١: ٢٣'],
-  ['لأنه هكذا أحب الله العالم حتى بذل ابنه الوحيد','يوحنا ٣: ١٦'],
-  ['والكلمة صار جسدا وحل بيننا، ورأينا مجده','يوحنا ١: ١٤']
+  ['كللت السنة بجودك، وآثارك تقطر دسما','مزمور ٦٥: ١١']
 ];
 function verseFor(id){ let h=0; String(id||'x').split('').forEach(c=>h=(h*31+c.charCodeAt(0))%997); return VERSES[h%VERSES.length]; }
 const ORN_C=['#ef4444','#facc15','#3b82f6','#f97316','#a855f7','#ec4899','#22d3ee','#f8fafc'];
