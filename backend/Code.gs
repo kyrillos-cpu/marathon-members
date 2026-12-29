@@ -11,7 +11,7 @@
  ****************************************************************/
 
 const ADMIN_CODE = 'CHANGE-ME';   // leaders' access code
-const BACKEND_V = '2026-12-29e';   // bump on every backend change — the app updates the server by itself
+const BACKEND_V = '2026-12-29f';   // bump on every backend change — the app updates the server by itself
 
 const SHEETS = {
   Members:    ['ID','Name','Phone','Teams','Role','Church','JoinDate','Status','Notes','CreatedAt','Email','Photo'],
@@ -89,6 +89,9 @@ function route_(action, d, code) {
       if (d.Status === 'Going') writeObj_('RSVP', { SessionID: d.SessionID, MemberID: m.ID, Status: 'Going', At: now_() });
       return { me: lookupMember_(d), pub: publicMissions_() }; },
     imageData: imageData_,
+    leaderOpen: d => { const i = Math.floor(Number(d.i)); const nm = LEADER_NAMES[i]; if (!nm) throw new Error('Leader not found');
+      if (!readTable_('Xmas').some(r => r.MemberID === 'L' + i)) writeObj_('Xmas', { MemberID: 'L' + i, Name: nm, At: now_() });
+      return xmasTree_(); },
     leaderGift: d => ({ msg: settings_()['XMAS_MSG_L' + Number(d.i || 0)] || '' }),
     selfUpdate: selfUpdate_,
     gift: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found');
@@ -1053,11 +1056,14 @@ function saveImage_(b64, name) {
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return file.getId();
 }
+// Leaders' ornaments (same order as LEADERS in the app)
+const LEADER_NAMES = ['Kyrillos', 'Abouna Mina', 'Dr. Phoebe', 'Magdy', 'Mira', 'Hala'];
 // Christmas tree: who opened their gift (first names only) and how many active servants there are.
 function xmasTree_() {
   const active = readTable_('Members').filter(m => m.Status !== 'Inactive'); const ids = {}; active.forEach(m => ids[m.ID] = m);
-  const on = readTable_('Xmas').filter(r => ids[r.MemberID]).map(r => ({ ID: r.MemberID, Name: String(ids[r.MemberID].Name || '').split(' ')[0], Name2: String(ids[r.MemberID].Name || '').split(' ').slice(0, 2).join(' '), Photo: ids[r.MemberID].Photo || '', At: r.At }));
-  return { on: on, total: active.length };
+  const rows = readTable_('Xmas'); const leaders = rows.filter(r => /^L\d+$/.test(String(r.MemberID)) && LEADER_NAMES[Number(String(r.MemberID).slice(1))]).map(r => ({ ID: r.MemberID, Name: LEADER_NAMES[Number(String(r.MemberID).slice(1))], Name2: LEADER_NAMES[Number(String(r.MemberID).slice(1))], Photo: '', Leader: true, At: r.At }));
+  const on = leaders.concat(rows.filter(r => ids[r.MemberID]).map(r => ({ ID: r.MemberID, Name: String(ids[r.MemberID].Name || '').split(' ')[0], Name2: String(ids[r.MemberID].Name || '').split(' ').slice(0, 2).join(' '), Photo: ids[r.MemberID].Photo || '', At: r.At })));
+  return { on: on, total: active.length + leaders.length };
 }
 /* ---- Self-update: no laptop needed ----
    The app sends the backend version it expects. If this server is older, it copies backend/Code.gs from the

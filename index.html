@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29za';
+const APP_V = '2026-12-29zb';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -434,7 +434,7 @@ function askEdit(action, d){
   return '';
 }
 /* The server updates itself from GitHub when it is older than this (no laptop needed). Keep equal to BACKEND_V in backend/Code.gs. */
-const BACKEND_WANT = '2026-12-29e';
+const BACKEND_WANT = '2026-12-29f';
 function autoServerUpdate(v){
   if(!v || v>=BACKEND_WANT || window._suBusy) return; window._suBusy=true;
   api('selfUpdate',{v:BACKEND_WANT},false).then(r=>{ window._suBusy=false; if(r&&r.updated&&!(r.backendV>=BACKEND_WANT)){ window._suTry=(window._suTry||0)+1; if(window._suTry<4) setTimeout(()=>autoServerUpdate(v),90000); return; } if(r&&r.updated&&r.backendV>=BACKEND_WANT){ try{ if(sessionStorage.getItem('mm_su')===BACKEND_WANT) return; sessionStorage.setItem('mm_su',BACKEND_WANT); }catch(e){} toast('Server updated ✓','ok'); setTimeout(()=>location.reload(),1200); } }).catch(e=>console.log('selfUpdate',e.message));
@@ -1935,9 +1935,9 @@ function giftBody(info){ const first=info.First||(info.Name||'').split(' ')[0]; 
      <div class="gv" dir="rtl">«${esc(v)}»<small>${esc(ref)}</small></div>
      ${info.msg?`<div class="gm" dir="auto">${esc(info.msg)}</div>`:''}
      <div class="gy">✨ Happy New Year 2027 ✨</div></div>
-     ${info.ID==='LEADER'?`<div class="small" style="margin-top:14px;font-weight:700">👇 See all the servants on the Marathon tree</div><button class="treetab big mt8" onclick="giftClose()"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>🎄 Open the servants' tree</b><small>شوف كور الخدام على شجرة ماراثون</small></span><span class="tta">➜</span></button>`:`<div class="small" style="margin-top:14px;font-weight:700">👇 Your ornament is ready — see it on the tree</div><button class="treetab big mt8" id="gHang" onclick="giftHang(this)"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>🎄 See my ornament on the tree</b><small>كورتك متعلّقة باسمك — دوس وشوفها</small></span><span class="tta">➜</span></button>
+     ${info.noHang?`<div class="small" style="margin-top:14px;font-weight:700">👇 See all the servants on the Marathon tree</div><button class="treetab big mt8" onclick="giftClose()"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>🎄 Open the servants' tree</b><small>شوف كور الخدام على شجرة ماراثون</small></span><span class="tta">➜</span></button>`:`<div class="small" style="margin-top:14px;font-weight:700">👇 Your ornament is ready — see it on the tree</div><button class="treetab big mt8" id="gHang" onclick="giftHang(this)"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>🎄 See my ornament on the tree</b><small>كورتك متعلّقة باسمك — دوس وشوفها</small></span><span class="tta">➜</span></button>
      <button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button>`}`; }
-function giftClose(){ const d=$('#giftOv'); if(d) d.remove(); if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} } if(Q.get('gift')){ if(GIFT&&GIFT.tree) $('#main').innerHTML=xmasTreeCard(GIFT.tree,{meId:GIFT.ID}); return; } if(Q.has('lgift')) return; if(ME&&PUB) renderJoin(); }
+function giftClose(){ const d=$('#giftOv'); if(d) d.remove(); if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} } if(Q.get('gift')){ if(GIFT&&GIFT.tree) $('#main').innerHTML=xmasTreeCard(GIFT.tree,{meId:GIFT.ID}); return; } if(Q.has('lgift')){ if(GIFT&&GIFT.tree) $('#main').innerHTML=xmasTreeCard(GIFT.tree,{meId:GIFT.ID,big:true}); return; } if(GIFT&&GIFT.leader&&S){ if(GIFT.tree) S.xmas=GIFT.tree; render(); return; } if(ME&&PUB) renderJoin(); }
 async function giftOpen(){ const d=$('#giftOv'); if(!d||d.classList.contains('opened')) return;
   if(GIFT&&GIFT.pending){ if(d._wait) return; d._wait=1; const hint=d.querySelector('.g1 .gs:last-child'); if(hint) hint.textContent='🎁 Opening…'; try{ await window._giftP; }catch(e){} d._wait=0; if(!GIFT||GIFT.pending){ if(hint) hint.textContent='Check your internet and tap again'; return; } }
   const g2=d.querySelector('.g2'); if(g2&&!g2.innerHTML.trim()) g2.innerHTML=giftBody(GIFT);
@@ -1945,9 +1945,9 @@ async function giftOpen(){ const d=$('#giftOv'); if(!d||d.classList.contains('op
   const conf=document.createElement('div'); conf.className='confetti'; conf.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${50+(i%2?1:-1)*(i*3%45)}%;background:${ORN_C[i%ORN_C.length]};--d:${(i%10)*.05}s;--x:${(i%2?1:-1)*(20+i*4)}px"></i>`).join(''); d.appendChild(conf);
   setTimeout(()=>{ d.querySelector('.g1').classList.add('hidden'); d.querySelector('.g2').classList.remove('hidden'); },900);
   if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} }
-  if(GIFT&&GIFT.ID&&GIFT.ID!=='LEADER') window._hangP=api('xmasOpen',{key:GIFT.ID},false).catch(()=>null); }
+  if(GIFT&&GIFT.ID) window._hangP=(GIFT.leader?api('leaderOpen',{i:GIFT.LI},false):api('xmasOpen',{key:GIFT.ID},false)).catch(()=>null); }
 async function giftHang(b){
-  const tree=await run(b, ()=>(window._hangP||api('xmasOpen',{key:GIFT.ID},false))).catch(()=>null); window._hangP=null;
+  const tree=await run(b, ()=>(window._hangP||(GIFT.leader?api('leaderOpen',{i:GIFT.LI},false):api('xmasOpen',{key:GIFT.ID},false)))).catch(()=>null); window._hangP=null;
   if(!tree||!tree.on) return; GIFT.tree=tree; if(PUB) PUB.xmas=tree;
   DROP_ME=true; const g2=$('#giftOv .g2'); g2.innerHTML=`${xmasTreeCard(tree,{meId:GIFT.ID, landed:true})}<button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button><button class="btn block big xbtn mt8" onclick="giftClose()">Done 🎄</button>`;
 }
@@ -1980,9 +1980,9 @@ function whoAmI(cb, force){ const me=myLeader(); if(me&&!force){ cb&&cb(me); ret
 // A leader's gift sent by link (no code needed — shows only the gift and the servants' tree)
 async function viewLeaderGift(i){ const l=LEADERS[i]||LEADERS[0]; $('#hdrSub').textContent='Christmas gift'; $('#main').innerHTML='<div class="empty">🎁 Getting your gift…</div>';
   const LMSG='Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏';
-  giftShow({ID:'LEADER',Name:l.full,First:l.short,pending:true});
+  giftShow({ID:'L'+i,leader:true,LI:i,Name:l.full,First:l.short,pending:true});
   window._giftP=Promise.all([api('publicMissions',{},false).catch(()=>({})), api('leaderGift',{i},false).catch(()=>({}))]).then(([pub,lg])=>{ const tree=pub.xmas||{on:[],total:0};
-    GIFT={ID:'LEADER',Name:l.full,First:l.short,msg:lg.msg||LMSG,tree}; $('#main').innerHTML=xmasTreeCard(tree,{big:true}); return GIFT; });
+    GIFT={ID:'L'+i,leader:true,LI:i,Name:l.full,First:l.short,msg:lg.msg||LMSG,tree}; $('#main').innerHTML=xmasTreeCard(tree,{big:true}); return GIFT; });
 }
 function leaderGiftUrl(i){ return baseUrl()+'?lgift='+i; }
 function xmasLeaders(){ const me=myLeader();
@@ -1998,8 +1998,8 @@ async function xmasLeaderGo(i,b){ const l=LEADERS[i], msg=$('#lMsg').value.trim(
   if(msg!==old){ try{ S.settings=await run(b,()=>api('saveSettings',{settings:{['XMAS_MSG_L'+i]:msg}})); saveCache(); }catch(e){ return; } }
   const t=`🎄 Merry Christmas ${l.short}!\nGet your gift here 🎁\n${leaderGiftUrl(i)}`; qMark('xmas_leaders','L'+i);
   modal(`${mhead('Saved ✓')}<p class="small">Now send ${esc(l.short)} the gift link.</p><a class="btn ok block big" target="_blank" href="${l.phone?waLink(l.phone,t):'https://wa.me/?text='+encodeURIComponent(t)}" onclick="setTimeout(xmasLeaders,400)">📲 Open WhatsApp</a>`); }
-function leaderGiftAuto(){ setTimeout(()=>whoAmI(me=>{ if(!GIFT_ON) return; try{ if(localStorage.getItem('mm_gift_LEADER')) return; }catch(e){}
-  if(!$('#giftOv')) giftShow({ID:'LEADER',Name:me.full,First:me.short,msg:(S&&S.settings&&S.settings['XMAS_MSG_L'+LEADERS.indexOf(me)])||'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree:S&&S.xmas}); }),3400); }
+function leaderGiftAuto(){ setTimeout(()=>whoAmI(me=>{ if(!GIFT_ON) return; const li=LEADERS.indexOf(me); try{ if(localStorage.getItem('mm_gift_L'+li)) return; }catch(e){} if(S&&S.xmas&&(S.xmas.on||[]).some(p=>p.ID==='L'+li)) return;
+  if(!$('#giftOv')) giftShow({ID:'L'+li,leader:true,LI:li,Name:me.full,First:me.short,msg:(S&&S.settings&&S.settings['XMAS_MSG_L'+LEADERS.indexOf(me)])||'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree:S&&S.xmas}); }),3400); }
 function xmasAdmin(){
   if(!GIFT_ON) return ''; const tree=S.xmas||{on:[],total:0}; const onIds=(tree.on||[]).map(p=>p.ID);
   const left=S.members.filter(m=>m.Status!=='Inactive'&&!onIds.includes(m.ID));
