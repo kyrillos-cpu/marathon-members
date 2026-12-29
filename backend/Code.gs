@@ -25,6 +25,7 @@ const SHEETS = {
   Library:    ['ID','Category','Title','Link','Note','AddedAt'],
   Announcements: ['ID','Text','Until','CreatedAt','By','Status','Images'],
   Plan:       ['ID','Title','Date','Details','Team','CreatedAt'],
+  Xmas:       ['MemberID','Name','At'],
   Settings:   ['Key','Value']
 };
 
@@ -87,6 +88,11 @@ function route_(action, d, code) {
       if (d.Status === 'Going') writeObj_('RSVP', { SessionID: d.SessionID, MemberID: m.ID, Status: 'Going', At: now_() });
       return { me: lookupMember_(d), pub: publicMissions_() }; },
     imageData: imageData_,
+    gift: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found');
+      return { ID: m.ID, Name: m.Name, Photo: m.Photo || '', msg: settings_().XMAS_MSG || '', tree: xmasTree_() }; },
+    xmasOpen: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found');
+      if (!readTable_('Xmas').some(r => r.MemberID === m.ID)) writeObj_('Xmas', { MemberID: m.ID, Name: m.Name, At: now_() });
+      return xmasTree_(); },
     library: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found'); return getLibrary_(); }
   };
   const ADMIN = {
@@ -249,7 +255,7 @@ function bootstrap_() {
     members: readTable_('Members'), teams: readTable_('Teams'),
     sessions: readTable_('Sessions'), attendance: readTable_('Attendance'),
     missions: readTable_('Missions'), signups: readTable_('Signups'), cancellations: readTable_('Cancellations'),
-    bookings: readTable_('Bookings'), announcements: readTable_('Announcements'), plan: readTable_('Plan'), rsvp: readTable_('RSVP'), settings: st, serverTime: now_()
+    bookings: readTable_('Bookings'), announcements: readTable_('Announcements'), plan: readTable_('Plan'), rsvp: readTable_('RSVP'), xmas: xmasTree_(), settings: st, serverTime: now_()
   };
 }
 
@@ -443,7 +449,7 @@ function publicMissions_() {
   const events = readTable_('Sessions').filter(x => x.Type === 'Event' && x.Date && x.Date >= t)
     .sort((a, b) => (a.Date + (a.StartTime || '')) < (b.Date + (b.StartTime || '')) ? -1 : 1)
     .map(x => ({ ID: x.ID, Title: x.Title, Date: x.Date, StartTime: x.StartTime, Location: x.Location || '', Notes: x.Notes || '', Image: x.Image || '', Going: going[x.ID] || 0 }));
-  return { missions, teams: readTable_('Teams').map(x => x.Name), serviceName: st.SERVICE_NAME, announcements: activeAnnouncements_(), plan: plan, events: events };
+  return { missions, teams: readTable_('Teams').map(x => x.Name), serviceName: st.SERVICE_NAME, announcements: activeAnnouncements_(), plan: plan, events: events, xmas: xmasTree_(), xmasMsg: st.XMAS_MSG || '' };
 }
 function lookupMember_(d) {
   const m = findMember_(d.key);
@@ -1043,6 +1049,12 @@ function saveImage_(b64, name) {
   const file = photosFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', name));
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return file.getId();
+}
+// Christmas tree: who opened their gift (first names only) and how many active servants there are.
+function xmasTree_() {
+  const active = readTable_('Members').filter(m => m.Status !== 'Inactive'); const ids = {}; active.forEach(m => ids[m.ID] = m);
+  const on = readTable_('Xmas').filter(r => ids[r.MemberID]).map(r => ({ ID: r.MemberID, Name: String(ids[r.MemberID].Name || '').split(' ')[0], At: r.At }));
+  return { on: on, total: active.length };
 }
 // Returns one app photo (from the app's photos folder only) so the app can share it as a real picture.
 function imageData_(d) {

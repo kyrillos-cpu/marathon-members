@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
-window.OFFLINE_SKIP=['checkin','checkinBatch','library','memberCard','myTeam','teamAnnouncements','syncBookings','uploadPhoto','setMemberPhoto','importMembers','imageData'];
+window.OFFLINE_SKIP=['checkin','checkinBatch','library','memberCard','myTeam','teamAnnouncements','syncBookings','uploadPhoto','setMemberPhoto','importMembers','imageData','gift'];
 /* ==== OFFLINE SAFE SAVE (v1) ====
    If there is no internet while saving, the request is kept on this phone
    and sent to Google Sheets automatically as soon as the internet is back.
@@ -261,6 +261,30 @@ img.av{object-fit:cover;background:#e5e7eb}
 .ny .snow{animation-name:fallBig}@keyframes fallBig{to{transform:translateY(105vh) rotate(200deg)}}
 .ny{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#b91c1c,#450a0a 75%);color:#fff;transition:opacity .6s;overflow:hidden}
 .ny.out{opacity:0}
+.ldw .ld h3{margin:0 0 8px}.ldw ol,.ldw ul{padding-inline-start:20px;margin:6px 0;line-height:1.9}.ldw .ldl li{margin-bottom:8px}.ldw b{direction:ltr;unicode-bidi:isolate}
+.gift{position:fixed;inset:0;z-index:49;overflow:auto;background:radial-gradient(circle at 50% 30%,#b91c1c,#450a0a 80%);color:#fff;padding:60px 18px 30px;text-align:center}
+.gift .gx{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px;z-index:3}
+.gift .gt{font-size:24px;font-weight:800;margin-top:30px}.gift .gs{opacity:.9;font-weight:600}
+.gbox{position:relative;width:170px;height:170px;margin:46px auto 0;cursor:pointer;animation:gWob 1.6s ease-in-out infinite}
+.gbody{position:absolute;left:10px;right:10px;bottom:0;height:120px;background:#16a34a;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.4)}.gbody i{position:absolute;left:50%;top:0;bottom:0;width:24px;margin-left:-12px;background:#facc15}
+.glid{position:absolute;left:0;right:0;top:20px;height:42px;background:#22c55e;border-radius:8px;z-index:2;transition:transform .8s cubic-bezier(.3,1.5,.5,1),opacity .8s}.glid i{position:absolute;left:50%;top:0;bottom:0;width:24px;margin-left:-12px;background:#facc15}
+.glid:before,.glid:after{content:'';position:absolute;top:-30px;left:50%;width:40px;height:34px;border:8px solid #facc15;border-radius:50% 50% 0 50%;margin-left:-44px}.glid:after{margin-left:4px;border-radius:50% 50% 50% 0}
+.gift.opened .glid{transform:translateY(-160px) rotate(-30deg);opacity:0}.gift.opened .gbox{animation:none}
+@keyframes gWob{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-3deg)}}
+.confetti i{position:fixed;top:45%;width:9px;height:14px;border-radius:2px;animation:cf 1.6s var(--d) ease-out forwards}
+@keyframes cf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),-260px) rotate(540deg);opacity:0}}
+.gcard{background:#fff;color:#1f2937;border-radius:18px;padding:22px 18px;margin-top:24px;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:nyIn .7s both}
+.gh{font-size:22px;font-weight:800;color:#b91c1c}.gv{margin-top:14px;font-size:18px;font-weight:700;line-height:1.8;color:#14532d}.gv small{display:block;font-size:13px;color:#6b7280;font-weight:600}
+.gm{margin-top:14px;padding:12px;background:#fef9c3;border-radius:12px;white-space:pre-wrap;font-weight:600}.gy{margin-top:14px;font-weight:800;color:#b45309}
+.xbtn{background:linear-gradient(90deg,#facc15,#f59e0b)!important;color:#450a0a!important;font-weight:800!important;border:0!important}
+.gsave{background:rgba(255,255,255,.15)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important}
+.xcard{background:linear-gradient(180deg,#14532d,#052e16)!important;color:#fff;text-align:center}.xcard .row{text-align:left}
+.xcnt{background:#facc15;color:#450a0a;font-weight:800;border-radius:20px;padding:2px 10px}
+.xtree{width:100%;max-width:340px;margin:6px auto 0;display:block}.xtree .lt{animation:tw 1.4s var(--d) infinite alternate}.xtree .orn{animation:oIn .6s var(--d) both;transform-box:fill-box;transform-origin:center}.xtree .orn.me circle:first-of-type{filter:drop-shadow(0 0 6px #fde047)}
+.xtree .tstar{animation:tw 1.2s infinite alternate}
+@keyframes tw{from{opacity:.35}to{opacity:1}}@keyframes oIn{from{transform:scale(0)}to{transform:scale(1)}}
+.xnames{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px}.xnames span{background:rgba(255,255,255,.14);border-radius:14px;padding:2px 9px;font-size:12px;font-weight:700}.xnames span.me{background:#facc15;color:#450a0a}
+.xme{margin-top:8px;font-weight:800;color:#fde047}.xadm{text-align:left;margin-top:12px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px}.xadm .in{color:#111}
 .ny-num{position:relative;font-family:'Bebas Neue',Cairo,sans-serif;font-size:128px;line-height:1;letter-spacing:2px;color:#facc15;text-shadow:0 6px 24px rgba(0,0,0,.45);animation:nyIn .9s cubic-bezier(.2,1.4,.4,1) both}
 .ny-hat{position:absolute;left:-34px;top:-78px;transform:rotate(-22deg);animation:hatIn 1s .5s cubic-bezier(.2,1.4,.4,1) both}
 .ny-t{margin-top:18px;text-align:center;font-weight:800;font-size:22px;animation:nyIn .9s .4s both}.ny-t small{display:block;font-size:14px;font-weight:600;opacity:.9;margin-top:6px}
@@ -312,7 +336,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-28k';
+const APP_V = '2026-12-29b';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -521,10 +545,13 @@ async function boot(){
   setHH();
   netBadge();
   if(Q.get('card')) return viewCard(Q.get('card'));
+  if(Q.get('gift')) return viewGift(Q.get('gift'));
+  if(Q.has('leaders')) return viewLeaders();
   if(Q.has('join')) return viewJoin();
   if(!CODE) return viewLogin();
   if(Q.has('ny')){ try{ sessionStorage.removeItem('mm_ny'); }catch(e){} }
   nySplash();
+  leaderGiftAuto();
   await reload();
 }
 function saveCache(){ clearTimeout(window._sc); window._sc=setTimeout(()=>{ try{ if(S&&CODE){ const c=Object.assign({},S); delete c.library; localStorage.setItem('mm_cache', JSON.stringify(c)); } }catch(e){} }, 400); }
@@ -570,7 +597,7 @@ function viewLogin(err){
 async function doLogin(f){
   const code=f.code.value.trim(); CODE=code;
   const b=f.querySelector('button');
-  try{ await run(b, ()=>api('login')); localStorage.setItem('mm_code', code); await reload(); }
+  try{ await run(b, ()=>api('login')); localStorage.setItem('mm_code', code); leaderGiftAuto(); await reload(); }
   catch(e){ CODE=''; }
 }
 function logout(){ localStorage.removeItem('mm_code'); localStorage.removeItem('mm_cache'); CODE=''; S=null; location.href=baseUrl(); }
@@ -713,6 +740,7 @@ function vDash(){
   const maxT = Math.max(1,...teamCounts.map(x=>x.v));
   return `${XMAS_ON?XBANNER:''}
   <h2>Welcome 👋</h2>
+  ${xmasAdmin()}
   ${annCard()}
   ${cancelCard()}
   ${pendingCard()}
@@ -1276,7 +1304,7 @@ async function delMission(id){ if(!confirm('Delete this mission and its sign-ups
 
 /* =================== TEAMS =================== */
 function vTeams(){
-  return `<div class="row between"><h2>Teams</h2><button class="btn accent sm" onclick="teamForm()">+ New team</button></div>
+  return `<div class="row between"><h2>Teams</h2><div class="row" style="gap:6px"><button class="btn sm ghost" onclick="leadersShare()">⭐ Leaders' guide</button><button class="btn accent sm" onclick="teamForm()">+ New team</button></div></div>
   <div class="card list">${S.teams.map(t=>{ const ms=S.members.filter(m=>m.Status!=='Inactive'&&split(m.Teams).includes(t.Name)); const lead=S.members.find(m=>m.ID===t.Lead);
     const sc=ms.map(m=>SC[m.ID]&&SC[m.ID].score).filter(x=>x!=null); const avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):'—';
     return `<div class="it" onclick="teamForm('${esc(t.Name)}')"><div class="av" style="background:${t.Color}">${esc(initials(t.Name).toUpperCase())}</div><div class="grow"><div class="nm">${esc(t.Name)}</div><div class="sub">${ms.length} members${lead?' · Lead: '+esc(lead.Name):''}</div></div><div class="right"><div class="score">${avg}</div><div class="sub">avg</div></div></div>`; }).join('')||'<div class="empty">No teams</div>'}</div>`;
@@ -1441,7 +1469,7 @@ function audSync(c){ const all=document.querySelector('#audT input[value="*"]');
   $('#audN').textContent=audPeople().length; }
 function audGo(){ const ppl=audPeople(); if(!ppl.length){ toast('Choose who gets it','err'); return; }
   const hi=$('#audHi').checked, a=AUD;
-  startQueue(a.title, a.key, ppl.map(m=>({id:m.ID, name:m.Name, phone:m.Phone, msg:(hi?`Hi ${(m.Name||'').split(' ')[0]} 👋\n`:'')+a.text}))); }
+  startQueue(a.title, a.key, ppl.map(m=>({id:m.ID, name:m.Name, phone:m.Phone, msg:(hi?`Hi ${(m.Name||'').split(' ')[0]} 👋\n`:'')+a.text.split('{LINK}').join(giftUrl(m.ID))}))); }
 function annText(a){ return `📣 Marathon announcement\n\n${a.Text||''}\n\n${joinUrl()}`; }
 const PHOTO_FILES={};
 async function photoFile(id){
@@ -1735,6 +1763,7 @@ async function viewCard(id){
 let ME = null, PUB = null, PLIB = null, PTEAM = null, JV = 'missions';
 try{ ME = JSON.parse(localStorage.getItem('mm_me')||'null'); }catch(e){}
 async function viewJoin(){
+  try{ document.querySelector('link[rel=manifest]').href='manifest-join.webmanifest'; }catch(e){}
   $('#hdrSub').textContent='Mission sign-up';
   if(!ME) return joinLogin();
   if(Q.has('ny')){ try{ sessionStorage.removeItem('mm_ny'); }catch(e){} }
@@ -1750,6 +1779,7 @@ async function viewJoin(){
     try{ localStorage.setItem('mm_join', JSON.stringify({me, pub})); }catch(e){}
     $('#svcName').textContent=pub.serviceName||'Marathon Members';
     renderJoin();
+    giftAuto();
   }catch(e){ if(/find you|inactive|not found/i.test(e.message)){ localStorage.removeItem('mm_me'); ME=null; return joinLogin(e.message); } $('#main').innerHTML=`<div class="card empty">${esc(e.message)}<br><br><button class="btn" onclick="viewJoin()">Try again</button></div>`; }
 }
 function joinLogin(err){
@@ -1781,6 +1811,196 @@ function nySplash(){
   d.onclick=()=>d.remove(); document.body.appendChild(d);
   setTimeout(()=>d.classList.add('out'),2600); setTimeout(()=>d.remove(),3300);
 }
+/* =================== CHRISTMAS GIFT + TREE (until 10 Jan) =================== */
+const GIFT_ON = todayStr()<='2027-01-10';
+function giftUrl(id){ return baseUrl()+'?gift='+encodeURIComponent(id); }
+const VERSES = [
+  ['لأنه ولد لكم اليوم في مدينة داود مخلص هو المسيح الرب','لوقا ٢: ١١'],
+  ['المجد لله في الأعالي، وعلى الأرض السلام، وبالناس المسرة','لوقا ٢: ١٤'],
+  ['لأنه يولد لنا ولد ونعطى ابنا … ويدعى اسمه عجيبا، مشيرا، إلها قديرا، أبا أبديا، رئيس السلام','إشعياء ٩: ٦'],
+  ['هوذا العذراء تحبل وتلد ابنا ويدعون اسمه عمانوئيل الذي تفسيره الله معنا','متى ١: ٢٣'],
+  ['لأنه هكذا أحب الله العالم حتى بذل ابنه الوحيد','يوحنا ٣: ١٦'],
+  ['والكلمة صار جسدا وحل بيننا، ورأينا مجده','يوحنا ١: ١٤']
+];
+function verseFor(id){ let h=0; String(id||'x').split('').forEach(c=>h=(h*31+c.charCodeAt(0))%997); return VERSES[h%VERSES.length]; }
+const ORN_C=['#ef4444','#facc15','#3b82f6','#f97316','#a855f7','#ec4899','#22d3ee','#f8fafc'];
+// The shared tree: every servant who opened the gift is an ornament with their first name.
+function xmasTreeSvg(tree, meId, big){
+  const on=(tree&&tree.on)||[]; const slots=[];
+  for(let r=0;r<10;r++){ const y=70+r*30, hw=18+r*13, n=r+2; for(let k=0;k<n;k++) slots.push([160-hw+ (n===1?hw:(2*hw*k/(n-1))), y+((k%2)?6:0)]); }
+  const orn=on.slice(0,slots.length).map((p,i)=>{ const [x,y]=slots[(i*7)%slots.length]; const me=p.ID===meId; const c=ORN_C[i%ORN_C.length];
+    return `<g class="orn${me?' me':''}" style="--d:${(i%12)*.12}s"><line x1="${x}" y1="${y-10}" x2="${x}" y2="${y-6}" stroke="#fde68a" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${me?8:6.5}" fill="${c}" stroke="#fff" stroke-width="${me?2.5:1}"/><circle cx="${x-2}" cy="${y-2}" r="1.8" fill="#fff" opacity=".7"/>${big||me?`<text x="${x}" y="${y+17}" text-anchor="middle" font-size="${me?10:8}" font-weight="800" fill="#fff" stroke="#14532d" stroke-width="2.5" paint-order="stroke">${esc(p.Name)}</text>`:''}</g>`; }).join('');
+  const lights=Array.from({length:22},(_,i)=>{ const r=i%10, y=78+r*30, hw=18+r*13; const x=160+(i%2?1:-1)*hw*.8; return `<circle class="lt" style="--d:${(i%6)*.25}s" cx="${x}" cy="${y}" r="2.2" fill="${['#fde047','#fca5a5','#93c5fd'][i%3]}"/>`; }).join('');
+  return `<svg viewBox="0 0 320 400" class="xtree" aria-label="Christmas tree">
+    <rect x="146" y="350" width="28" height="34" rx="4" fill="#7c2d12"/>
+    ${[0,1,2,3].map(i=>{ const top=40+i*78, w=60+i*42; return `<path d="M160 ${top} L${160+w} ${top+112} L${160-w} ${top+112}Z" fill="${['#16a34a','#15803d','#166534','#14532d'][i]}"/>`; }).join('')}
+    ${lights}${orn}
+    <path class="tstar" d="M160 14 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#facc15" stroke="#fff7" />
+    <g><rect x="70" y="356" width="34" height="28" rx="3" fill="#dc2626"/><rect x="84" y="356" width="6" height="28" fill="#fde047"/><rect x="214" y="362" width="38" height="22" rx="3" fill="#2563eb"/><rect x="230" y="362" width="6" height="22" fill="#fde047"/></g>
+  </svg>`;
+}
+function xmasTreeCard(tree, opts={}){
+  const on=(tree&&tree.on)||[], total=(tree&&tree.total)||0, meOn=opts.meId&&on.some(p=>p.ID===opts.meId);
+  return `<div class="card xcard"><div class="row between"><h3 class="mb0" style="color:#fff">🎄 Marathon Christmas tree</h3><span class="xcnt">${on.length}${total?' / '+total:''}</span></div>
+    <div class="small" style="color:#dcfce7">Every servant who opens their Christmas gift hangs an ornament with their name.</div>
+    ${xmasTreeSvg(tree, opts.meId, opts.big)}
+    ${opts.meId? (meOn? `<div class="xme">✨ Your ornament is on the tree</div>` : `<button class="btn block big xbtn" onclick="giftShow()">🎁 Open your gift & hang your ornament</button>`) : ''}
+    ${on.length?`<div class="xnames">${on.slice().reverse().slice(0,opts.big?200:30).map(p=>`<span${p.ID===opts.meId?' class="me"':''}>${esc(p.Name)}</span>`).join('')}${!opts.big&&on.length>30?`<span>+${on.length-30}</span>`:''}</div>`:''}
+    ${opts.extra||''}</div>`;
+}
+// Personal Christmas card picture (shared on WhatsApp as a real picture)
+async function xmasCanvas(m, svc){
+  const W=1080,H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#b91c1c'); g.addColorStop(.62,'#7f1d1d'); g.addColorStop(1,'#14532d'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(255,255,255,.85)'; for(let i=0;i<90;i++){ const sx=(i*137)%W, sy=(i*211)%H, r=2+(i%4); x.beginPath(); x.arc(sx,sy,r,0,7); x.fill(); }
+  // tree
+  [[0,'#22c55e'],[1,'#16a34a'],[2,'#15803d']].forEach(([i,col])=>{ const top=760+i*120, w=150+i*70; x.fillStyle=col; x.beginPath(); x.moveTo(W/2,top-40); x.lineTo(W/2+w,top+150); x.lineTo(W/2-w,top+150); x.closePath(); x.fill(); });
+  x.fillStyle='#7c2d12'; x.fillRect(W/2-30,1150,60,60);
+  for(let i=0;i<26;i++){ const r=i%6, y=820+r*62, hw=60+r*48, px=W/2+((i*53)%(2*hw))-hw; x.fillStyle=ORN_C[i%ORN_C.length]; x.beginPath(); x.arc(px,y,12,0,7); x.fill(); }
+  x.fillStyle='#facc15'; x.font='bold 90px serif'; x.textAlign='center'; x.fillText('★',W/2,760);
+  // photo or initials
+  const cx=W/2, cy=330, R=150; x.save(); x.beginPath(); x.arc(cx,cy,R,0,7); x.closePath(); x.fillStyle='#fff'; x.fill(); x.clip();
+  let drawn=false; if(m.Photo){ try{ const f=await photoFile(m.Photo); const bm=await createImageBitmap(f); const s=Math.max(2*R/bm.width,2*R/bm.height); x.drawImage(bm,cx-bm.width*s/2,cy-bm.height*s/2,bm.width*s,bm.height*s); drawn=true; }catch(e){} }
+  if(!drawn){ x.fillStyle='#fee2e2'; x.fillRect(cx-R,cy-R,2*R,2*R); x.fillStyle='#b91c1c'; x.font='bold 130px Cairo, sans-serif'; x.textBaseline='middle'; x.fillText((m.Name||'?').trim().charAt(0).toUpperCase(),cx,cy+6); x.textBaseline='alphabetic'; }
+  x.restore(); x.lineWidth=12; x.strokeStyle='#facc15'; x.beginPath(); x.arc(cx,cy,R+6,0,7); x.stroke();
+  // santa hat on the photo
+  x.save(); x.translate(cx+70,cy-150); x.rotate(.35); x.fillStyle='#dc2626'; x.beginPath(); x.moveTo(-90,40); x.quadraticCurveTo(-20,-120,110,-60); x.lineTo(70,40); x.closePath(); x.fill(); x.fillStyle='#fff'; x.fillRect(-100,30,190,38); x.beginPath(); x.arc(115,-62,26,0,7); x.fill(); x.restore();
+  x.fillStyle='#fff'; x.textAlign='center';
+  x.font='bold 96px Cairo, sans-serif'; x.fillText('Merry Christmas',W/2,580);
+  x.font='bold 64px Cairo, sans-serif'; x.fillStyle='#fde047'; x.fillText((m.Name||'').split(' ').slice(0,2).join(' '),W/2,670);
+  x.fillStyle='#fff'; x.font='600 40px Cairo, sans-serif'; x.fillText('Happy New Year 2027 ✨',W/2,730);
+  x.font='600 34px Cairo, sans-serif'; x.fillStyle='rgba(255,255,255,.9)'; x.fillText(svc||'Marathon',W/2,1290);
+  return c;
+}
+async function xmasCardFile(m){ const c=await xmasCanvas(m, (PUB&&PUB.serviceName)||(S&&S.settings&&S.settings.SERVICE_NAME)||'Marathon'); const b=await new Promise(r=>c.toBlob(r,'image/png')); return new File([b],'Christmas_'+(m.Name||'card').replace(/\s+/g,'_')+'.png',{type:'image/png'}); }
+const XCARD={};
+async function shareXmasCard(m, text, onDone){
+  if(!XCARD[m.ID]){ toast('Preparing the card…'); try{ XCARD[m.ID]=await xmasCardFile(m); }catch(e){ toast('Could not make the card','err'); return; }
+    window._xcGo=()=>{ closeModal(); shareXmasCard(m, text, onDone); };
+    return modal(`${mhead('Card ready ✓')}<img src="${URL.createObjectURL(XCARD[m.ID])}" style="width:100%;border-radius:12px"><button class="btn ok block big mt12" onclick="_xcGo()">📲 Share it</button>`); }
+  const f=XCARD[m.ID];
+  if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f], text}); onDone&&onDone(); }catch(e){} return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; a.click(); onDone&&onDone();
+}
+// The gift (servant page, the ?gift= link, and the leaders' app)
+let GIFT=null;
+function giftShow(info){
+  info=info||GIFT||(ME&&{ID:ME.ID,Name:ME.Name,Photo:ME.Photo,msg:(PUB&&PUB.xmasMsg)||'',tree:PUB&&PUB.xmas}); if(!info) return; GIFT=info;
+  const first=(info.Name||'').split(' ')[0]; const [v,ref]=verseFor(info.ID);
+  const d=document.createElement('div'); d.className='gift'; d.id='giftOv';
+  d.innerHTML=`<div class="snows">${Array.from({length:16},(_,i)=>`<i class="snow" style="left:${(i*6+2)%100}%;--s:${(i*0.41)%2.5}s;--t:${5+i%4}s">❄</i>`).join('')}</div>
+   <button class="gx" onclick="giftClose()">✕</button>
+   <div class="g1"><div class="gt">🎁 ${esc(first)}, you have a Christmas gift</div><div class="gs">عندك هدية كريسماس — دوس عليها وافتحها</div>
+     <div class="gbox" onclick="giftOpen()"><div class="glid"><i></i></div><div class="gbody"><i></i></div></div><div class="gs" style="margin-top:8px">👆 Tap the gift</div></div>
+   <div class="g2 hidden"><div class="gcard"><div class="gh">🎄 Merry Christmas, ${esc(first)}!</div>
+     <div class="gv" dir="rtl">«${esc(v)}»<small>${esc(ref)}</small></div>
+     ${info.msg?`<div class="gm" dir="auto">${esc(info.msg)}</div>`:''}
+     <div class="gy">✨ Happy New Year 2027 ✨</div></div>
+     ${info.ID==='LEADER'?`<button class="btn block big xbtn mt12" onclick="giftClose()">🎄 See the servants' tree</button>`:`<button class="btn block big xbtn mt12" id="gHang" onclick="giftHang(this)">🎄 Hang my ornament on the tree</button>
+     <button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button>`}</div>`;
+  document.body.appendChild(d);
+}
+function giftClose(){ const d=$('#giftOv'); if(d) d.remove(); if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} } if(Q.get('gift')&&GIFT&&GIFT.ID!=='LEADER'){ location.href=joinUrl(); return; } if(ME&&PUB) renderJoin(); }
+function giftOpen(){ const d=$('#giftOv'); if(!d||d.classList.contains('opened')) return; d.classList.add('opened');
+  const conf=document.createElement('div'); conf.className='confetti'; conf.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${50+(i%2?1:-1)*(i*3%45)}%;background:${ORN_C[i%ORN_C.length]};--d:${(i%10)*.05}s;--x:${(i%2?1:-1)*(20+i*4)}px"></i>`).join(''); d.appendChild(conf);
+  setTimeout(()=>{ d.querySelector('.g1').classList.add('hidden'); d.querySelector('.g2').classList.remove('hidden'); },900);
+  if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} } }
+async function giftHang(b){
+  const tree=await run(b, ()=>api('xmasOpen',{key:GIFT.ID},false)).catch(()=>null);
+  if(!tree||!tree.on) return; GIFT.tree=tree; if(PUB) PUB.xmas=tree;
+  if(Q.get('gift')){ try{ localStorage.setItem('mm_me', JSON.stringify({ID:GIFT.ID,Name:GIFT.Name})); }catch(e){} }
+  const g2=$('#giftOv .g2'); g2.innerHTML=`${xmasTreeCard(tree,{meId:GIFT.ID})}<button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button><button class="btn block big xbtn mt8" onclick="giftClose()">${Q.get('gift')?'Open my Marathon page ➜':'Done 🎄'}</button>`;
+}
+function giftCard(){ const m=GIFT; shareXmasCard({ID:m.ID,Name:m.Name,Photo:m.Photo}, `🎄 Merry Christmas from ${(PUB&&PUB.serviceName)||'Marathon'}!`); }
+async function viewGift(id){
+  $('#hdrSub').textContent='Christmas gift'; $('#main').innerHTML='<div class="empty">🎁 Getting your gift…</div>';
+  try{ const g=await api('gift',{key:id},false); giftShow(g); $('#main').innerHTML=xmasTreeCard(g.tree,{meId:g.ID}); }
+  catch(e){ $('#main').innerHTML=`<div class="card empty">${esc(e.message)}<br><br><a class="btn" href="${joinUrl()}">Open the servants' page</a></div>`; }
+}
+// Servant page: show the gift once (after the 2027 splash)
+function giftAuto(){ if(!GIFT_ON||!ME||!PUB) return; try{ if(localStorage.getItem('mm_gift_'+ME.ID)) return; }catch(e){}
+  if(PUB.xmas&&PUB.xmas.on&&PUB.xmas.on.some(p=>p.ID===ME.ID)) return; if($('#giftOv')) return; setTimeout(()=>{ if(!$('#giftOv')) giftShow(); }, 3400); }
+
+/* ---- Leaders' app: Christmas panel ---- */
+function leaderGiftAuto(){ if(!GIFT_ON) return; try{ if(localStorage.getItem('mm_gift_LEADER')) return; }catch(e){}
+  setTimeout(()=>{ if(!$('#giftOv')) giftShow({ID:'LEADER',Name:'Leader',msg:'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree:S&&S.xmas}); },3400); }
+function xmasAdmin(){
+  if(!GIFT_ON) return ''; const tree=S.xmas||{on:[],total:0}; const onIds=(tree.on||[]).map(p=>p.ID);
+  const left=S.members.filter(m=>m.Status!=='Inactive'&&!onIds.includes(m.ID));
+  return xmasTreeCard(tree,{big:true, extra:`
+    <div class="xadm"><b>✍️ Your words inside the gift</b><textarea class="in mt8" id="xMsg" rows="3" dir="auto" placeholder="e.g. Thank you for every Sunday you came … ">${esc(S.settings.XMAS_MSG||'')}</textarea>
+    <button class="btn sm ghost mt8" onclick="xmasSaveMsg(this)">Save words</button></div>
+    <button class="btn block big xbtn mt12" onclick="xmasSendGifts()">🎁 Send the gift to every servant (one by one)</button>
+    <button class="btn block mt8 gsave" onclick="xmasCards()">📷 Send personal Christmas cards (picture)</button>
+    ${left.length?`<button class="btn block mt8 gsave" onclick="xmasRemind()">🔔 Remind the ${left.length} not on the tree yet</button>`:'<div class="xme">🎉 Everyone is on the tree!</div>'}`});
+}
+async function xmasSaveMsg(b){ S.settings=await run(b,()=>api('saveSettings',{settings:{XMAS_MSG:$('#xMsg').value.trim()}})); saveCache(); toast('Saved ✓','ok'); }
+const GIFT_TEXT = `🎄 عندك هدية كريسماس من Marathon 🎁\nافتحها من هنا وعلّق كورتك على شجرة الخدمة 👇\n{LINK}\n\nMerry Christmas & Happy New Year 2027 ✨`;
+function xmasSendGifts(){ sendToPeople('🎁 Christmas gift', 'xmas_gift', GIFT_TEXT); }
+function xmasRemind(){ const onIds=((S.xmas&&S.xmas.on)||[]).map(p=>p.ID);
+  const ppl=S.members.filter(m=>m.Status!=='Inactive'&&m.Phone&&!onIds.includes(m.ID)).sort((a,b)=>a.Name.localeCompare(b.Name));
+  startQueue('🔔 Christmas tree reminder','xmas_rem_'+todayStr(), ppl.map(m=>({id:m.ID,name:m.Name,phone:m.Phone,msg:`Hi ${(m.Name||'').split(' ')[0]} 👋\n🎄 شجرة ماراثون بتتملي… وفاضل مكانك عليها!\nافتح هديتك وعلّق كورتك 🎁\n${giftUrl(m.ID)}`}))); }
+function xmasCards(){
+  const act=S.members.filter(m=>m.Status!=='Inactive').sort((a,b)=>a.Name.localeCompare(b.Name)); const sent=qSent('xmas_card');
+  modal(`${mhead('📷 Personal Christmas cards')}<p class="small">Each servant gets a picture card with their name and photo. Tap Share, then pick the person in WhatsApp.</p>
+   <div class="list">${act.map(m=>`<div class="it" style="cursor:default">${avatar(m)}<div class="grow"><div class="nm">${esc(m.Name)}</div></div>${sent.includes(m.ID)?'<span class="pill p-Confirmed">✓ Sent</span>':''}<button class="btn sm ok" onclick="xmasCardOne('${m.ID}')">Share</button></div>`).join('')}</div>`);
+}
+function xmasCardOne(id){ const m=S.members.find(x=>x.ID===id); if(!m) return;
+  shareXmasCard(m, `🎄 Merry Christmas ${(m.Name||'').split(' ')[0]}!\nعندك هدية كمان في الأبليكيشن 🎁\n${giftUrl(m.ID)}`, ()=>{ qMark('xmas_card',m.ID); }); }
+
+/* ---- Put the app on the phone's home screen ---- */
+let INSTALL_EVT=null; window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); INSTALL_EVT=e; });
+function isStandalone(){ return matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
+function installCard(){ if(isStandalone()) return ''; try{ if(localStorage.getItem('mm_noinst')) return ''; }catch(e){}
+  return `<div class="card row between" style="gap:10px;flex-wrap:nowrap;background:#ecfeff"><div><b>📲 Put Marathon on your home screen</b><div class="small muted">One tap to open it next time — like any app.</div></div><div class="grid" style="gap:4px"><button class="btn sm ok" onclick="doInstall()">Add</button><button class="btn sm ghost" onclick="localStorage.setItem('mm_noinst','1');renderJoin()">Later</button></div></div>`; }
+async function doInstall(){
+  if(INSTALL_EVT){ INSTALL_EVT.prompt(); try{ await INSTALL_EVT.userChoice; }catch(e){} INSTALL_EVT=null; return; }
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  modal(`${mhead('📲 Add to home screen')}${ios?`<ol class="small"><li>Tap the <b>Share</b> button <b>⬆</b> at the bottom of Safari</li><li>Choose <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li></ol>`:`<ol class="small"><li>Tap the browser menu <b>⋮</b> (top right)</li><li>Choose <b>Add to Home screen</b> (or <b>Install app</b>)</li><li>Tap <b>Add</b> / <b>Install</b></li></ol>`}<button class="btn block mt12" onclick="closeModal()">OK</button>`);
+}
+/* =================== LEADERS' GUIDE (?leaders=1) =================== */
+function leadersUrl(){ return baseUrl()+'?leaders=1'; }
+function viewLeaders(){
+  $('#hdrSub').textContent="Leaders' guide"; document.title="Marathon — Leaders' guide";
+  const st=(t,b)=>`<div class="card ld"><h3>${t}</h3>${b}</div>`;
+  $('#main').innerHTML=`<div dir="rtl" class="ldw">
+  ${XMAS_ON?XBANNER:''}
+  <div class="card ld" style="background:#141414;color:#fff"><h2 style="color:#fff;margin:0">⭐ دليل الليدرز — Marathon</h2><div class="small" style="opacity:.85;margin-top:6px">إزاي تدخل الأبليكيشن، وتقدر تعمل إيه فيه كليدر.</div></div>
+  ${st('١. إزاي تدخل',`<ol><li>دوس على الزرار اللي تحت <b>Open my page</b>.</li><li>اكتب <b>رقم موبايلك</b> (نفس الرقم المسجّل في الخدمة) ودوس <b>Continue</b>.</li><li>هتفتح صفحتك على طول، ومش هتحتاج تكتب الرقم تاني على نفس الموبايل.</li></ol>
+    <a class="btn accent block big" href="${joinUrl()}" dir="ltr">Open my page ➜</a>
+    <div class="small muted mt8">لو الرقم مطلعش، كلّم مسئول الخدمة يتأكد إنه متسجّل صح.</div>`)}
+  ${st('٢. خلّيه أيقونة على موبايلك',`<p>من صفحتك دوس <b>Add</b> في كارت <b>Put Marathon on your home screen</b>، أو من قايمة المتصفح <b>⋮</b> اختار <b>Add to Home screen</b>. كده يفتح زي أي أبليكيشن.</p>`)}
+  ${st('٣. تقدر تعمل إيه كليدر',`<ul class="ldl">
+    <li><b>👥 My team</b> — تشوف كل أعضاء فريقك بأرقامهم، تكلّمهم 📞 أو تبعت لهم <b>WhatsApp</b>. وكليدر عندك زرار <b>📲 Message my team</b>: تكتب الرسالة مرة واحدة والأبليكيشن يبعتها لهم واحد واحد على الواتساب، ويعلّم على اللي اتبعتله.</li>
+    <li><b>⚑ Missions</b> — تشوف الميشنز الجاية وتحجز فيها، وتشجّع فريقك يحجز.</li>
+    <li><b>📅 Upcoming events</b> — تشوف الإيفنتات بالمكان والخريطة، وتدوس <b>✋ I'm coming</b>.</li>
+    <li><b>✅ Approvals</b> — لليدر فريق <b>Training</b>: طلبات الخدام للميشنز بتوصلك، توافق أو ترفض.</li>
+    <li><b>📣 Post</b> — لفريق <b>Media</b>: تكتب إعلان بالصور، ويظهر لكل الخدام بعد موافقة مسئول الخدمة.</li>
+    <li><b>📚 Library</b> — ملفات وتفاصيل التدريبات والكرنفالات، جاهزة تبعتها.</li>
+    <li><b>🗺️ Next phase plan</b> — خطة المرحلة الجاية والخطوات اللي فريقك مسئول عنها.</li>
+    <li><b>🎄 Christmas tree</b> — افتح هديتك وعلّق كورتك، وشجّع فريقك يعلّقوا كورهم.</li></ul>`)}
+  ${st('٤. دورك كليدر',`<ul class="ldl"><li>تتابع فريقك: مين غاب، ومين محتاج تكلّمه.</li><li>تفكّر فريقك بالميشنز والإيفنتات قبلها.</li><li>أي مشكلة في الأبليكيشن أو في رقم حد، تبلّغ مسئول الخدمة.</li></ul>`)}
+  <a class="btn accent block big" href="${joinUrl()}" dir="ltr" style="margin-bottom:24px">Open my page ➜</a>
+  </div>`;
+}
+// Admin: share the leaders' guide link (link + QR)
+function leadersShare(){
+  const u=leadersUrl(), t=`⭐ دليل الليدرز — Marathon\nإزاي تدخل الأبليكيشن وتقدر تعمل إيه كليدر 👇\n${u}`;
+  modal(`${mhead("⭐ Leaders' guide link")}<p class="small">Explains how leaders log in and what they can do in the app.</p>
+    <div class="card" style="word-break:break-all;font-size:13px">${esc(u)}</div><div id="ldQr" style="display:flex;justify-content:center;margin:8px 0"></div>
+    <a class="btn ok block big" target="_blank" href="https://wa.me/?text=${encodeURIComponent(t)}">📲 Send on WhatsApp</a>
+    <button class="btn ghost block mt8" onclick="copyText(${esc(JSON.stringify(u))})">Copy link</button>
+    <a class="btn ghost block mt8" target="_blank" href="${u}">Open the guide</a>`);
+  try{ qrInto($('#ldQr'), u, 200); }catch(e){}
+}
+// Team lead: message the team one by one
+function leadMsg(i){ const t=PTEAM[i]; if(!t) return; window._lt=i;
+  modal(`${mhead('📲 Message my team')}<div class="sub">${esc(t.team)} · ${t.members.filter(x=>!x.me&&x.Phone).length} people</div>
+    <textarea class="in mt12" id="ldTxt" rows="5" dir="auto" placeholder="اكتب رسالتك للفريق…"></textarea>
+    <label class="chk mt8"><input type="checkbox" id="ldHi" checked> Start with “Hi + first name”</label>
+    <button class="btn ok block big mt12" onclick="leadGo()">📲 Start sending</button>`); }
+function leadGo(){ const t=PTEAM[window._lt], txt=$('#ldTxt').value.trim(); if(!txt){ toast('Write the message first','err'); return; } const hi=$('#ldHi').checked;
+  startQueue('Message to '+t.team, 'lead_'+t.team+'_'+Date.now(), t.members.filter(x=>!x.me).map(x=>({id:x.ID,name:x.Name,phone:x.Phone,msg:(hi?`Hi ${(x.Name||'').split(' ')[0]} 👋\n`:'')+txt}))); }
 function renderJoin(){
   const mine={}; (ME.signups||[]).forEach(s=>mine[s.MissionID]=s);
   const tabs=[['missions','⚑','Missions'],['team','👥','My team'],['library','📚','Library']].concat(ME.IsApprover?[['appr','✅','Approvals']]:[]).concat(ME.IsAnnouncer?[['post','📣','Post']]:[]);
@@ -1791,6 +2011,8 @@ function renderJoin(){
     <div class="grow"><div class="sub">Hello 👋</div><div class="nm" style="font-size:18px;white-space:normal">${esc(ME.Name)}</div><div class="sub">${esc(ME.ID)}${ME.Teams?' · '+esc(split(ME.Teams).join(', ')):''}</div>
       ${ME.Photo?'':'<div class="small mt8" style="color:var(--accent);font-weight:700;cursor:pointer" onclick="changeMyPhoto()">＋ Add your photo</div>'}</div>
     <div class="grid" style="gap:6px"><a class="btn sm ghost" href="?card=${encodeURIComponent(ME.ID)}">My QR</a><button class="btn sm ghost" onclick="localStorage.removeItem('mm_me');localStorage.removeItem('mm_join');ME=null;joinLogin()">Not me</button></div></div></div>
+  ${JV==='missions' && GIFT_ON ? xmasTreeCard(PUB.xmas,{meId:ME.ID}) : ''}
+  ${JV==='missions' ? installCard() : ''}
   ${JV==='missions' ? joinEvents() : ''}
   ${JV!=='missions' ? '' : (PUB.announcements||[]).map(a=>`<div class="card" style="background:#fff7ed;border-left:4px solid var(--accent)"><div class="tag" style="color:#c2410c">📣 Announcement · ${fmtD(a.CreatedAt,false)}</div><div class="mt8" style="white-space:pre-wrap;font-weight:500">${esc(a.Text)}</div>${imgGrid(a.Images)}</div>`).join('')}
   ${JV==='missions' ? joinPlan() : ''}
@@ -1842,7 +2064,8 @@ async function leadDecide(mid, memId, status, b){ PAPPR=await run(b,()=>api('dec
 function joinTeam(){
   if(!PTEAM){ api('myTeam',{key:ME.ID},false).then(t=>{PTEAM=t; renderJoin();}).catch(e=>toast(e.message,'err')); return '<div class="card empty">Loading your team…</div>'; }
   if(!PTEAM.length) return '<div class="card empty">You are not in a team yet. Ask the service leader to add you 🙏</div>';
-  return PTEAM.map(t=>`<div class="card"><div class="row between"><h3 class="mb0"><span class="badge" style="background:${t.color};color:#fff;font-size:13px">${esc(t.team)}</span></h3><span class="sub">${t.members.length} members</span></div>
+  return PTEAM.map((t,ti)=>`<div class="card"><div class="row between"><h3 class="mb0"><span class="badge" style="background:${t.color};color:#fff;font-size:13px">${esc(t.team)}</span></h3><span class="sub">${t.members.length} members</span></div>
+    ${t.members.some(x=>x.me&&x.lead)?`<button class="btn ok block mt8" onclick="leadMsg(${ti})">📲 Message my team (one by one)</button>`:''}
     <div class="list mt8">${t.members.map(x=>`<div class="it" style="cursor:default">${avatar(x,t.color)}<div class="grow"><div class="nm" style="white-space:normal">${esc(x.Name)}${x.me?' <span class="badge">You</span>':''}</div><div class="sub">${x.lead?'⭐ Team lead · ':''}${esc(x.Phone||'')}</div></div>${!x.me&&x.Phone?`<a class="btn sm ghost" href="tel:${esc(String(x.Phone).replace(/[^\d+]/g,''))}">📞</a><a class="btn sm ok" target="_blank" href="${waLink(x.Phone,'')}">WhatsApp</a>`:''}</div>`).join('')}</div></div>`).join('');
 }
 function joinLib(){
