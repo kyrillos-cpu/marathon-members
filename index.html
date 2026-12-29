@@ -336,7 +336,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29d';
+const APP_V = '2026-12-29e';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1968,28 +1968,31 @@ function viewLeaders(){
   const st=(t,b)=>`<div class="card ld"><h3>${t}</h3>${b}</div>`;
   $('#main').innerHTML=`<div dir="rtl" class="ldw">
   ${XMAS_ON?XBANNER:''}
-  <div class="card ld" style="background:#141414;color:#fff"><h2 style="color:#fff;margin:0">⭐ دليل الليدرز — Marathon</h2><div class="small" style="opacity:.85;margin-top:6px">إزاي تدخل الأبليكيشن، وتقدر تعمل إيه فيه كليدر.</div></div>
-  ${st('١. إزاي تدخل',`<ol><li>دوس على الزرار اللي تحت <b>Open my page</b>.</li><li>اكتب <b>رقم موبايلك</b> (نفس الرقم المسجّل في الخدمة) ودوس <b>Continue</b>.</li><li>هتفتح صفحتك على طول، ومش هتحتاج تكتب الرقم تاني على نفس الموبايل.</li></ol>
-    <a class="btn accent block big" href="${joinUrl()}" dir="ltr">Open my page ➜</a>
-    <div class="small muted mt8">لو الرقم مطلعش، كلّم مسئول الخدمة يتأكد إنه متسجّل صح.</div>`)}
-  ${st('٢. خلّيه أيقونة على موبايلك',`<p>من صفحتك دوس <b>Add</b> في كارت <b>Put Marathon on your home screen</b>، أو من قايمة المتصفح <b>⋮</b> اختار <b>Add to Home screen</b>. كده يفتح زي أي أبليكيشن.</p>`)}
+  <div class="card ld" style="background:#141414;color:#fff"><h2 style="color:#fff;margin:0">⭐ دليل الليدرز — Marathon</h2><div class="small" style="opacity:.85;margin-top:6px">إزاي تدخل أبليكيشن الليدرز بالكود، وتقدر تعمل إيه فيه.</div></div>
+  ${st('١. إزاي تدخل',`<ol><li>دوس على الزرار اللي تحت <b>Open the leaders' app</b>.</li><li>اكتب <b>كود الدخول</b> اللي مسئول الخدمة بعتهولك، ودوس <b>Enter</b>.</li><li>الأبليكيشن هيفتكرك على نفس الموبايل، ومش هتحتاج تكتب الكود تاني.</li></ol>
+    <a class="btn accent block big" href="${baseUrl()}" dir="ltr">Open the leaders' app ➜</a>
+    <div class="small muted mt8">🔒 الكود ده خاص بالليدرز بس. متبعتهوش لحد، ولو حد طلبه منك وجّهه لمسئول الخدمة.</div>`)}
+  ${st('٢. خلّيه أيقونة على موبايلك',`<p>من قايمة المتصفح <b>⋮</b> اختار <b>Add to Home screen</b>، فيفتح زي أي أبليكيشن.</p>`)}
   ${st('٣. تقدر تعمل إيه كليدر',`<ul class="ldl">
-    <li><b>👥 My team</b> — تشوف كل أعضاء فريقك بأرقامهم، تكلّمهم 📞 أو تبعت لهم <b>WhatsApp</b>. وكليدر عندك زرار <b>📲 Message my team</b>: تكتب الرسالة مرة واحدة والأبليكيشن يبعتها لهم واحد واحد على الواتساب، ويعلّم على اللي اتبعتله.</li>
-    <li><b>⚑ Missions</b> — تشوف الميشنز الجاية وتحجز فيها، وتشجّع فريقك يحجز.</li>
-    <li><b>📅 Upcoming events</b> — تشوف الإيفنتات بالمكان والخريطة، وتدوس <b>✋ I'm coming</b>.</li>
-    <li><b>✅ Approvals</b> — لليدر فريق <b>Training</b>: طلبات الخدام للميشنز بتوصلك، توافق أو ترفض.</li>
-    <li><b>📣 Post</b> — لفريق <b>Media</b>: تكتب إعلان بالصور، ويظهر لكل الخدام بعد موافقة مسئول الخدمة.</li>
-    <li><b>📚 Library</b> — ملفات وتفاصيل التدريبات والكرنفالات، جاهزة تبعتها.</li>
-    <li><b>🗺️ Next phase plan</b> — خطة المرحلة الجاية والخطوات اللي فريقك مسئول عنها.</li>
-    <li><b>🎄 Christmas tree</b> — افتح هديتك وعلّق كورتك، وشجّع فريقك يعلّقوا كورهم.</li></ul>`)}
-  ${st('٤. دورك كليدر',`<ul class="ldl"><li>تتابع فريقك: مين غاب، ومين محتاج تكلّمه.</li><li>تفكّر فريقك بالميشنز والإيفنتات قبلها.</li><li>أي مشكلة في الأبليكيشن أو في رقم حد، تبلّغ مسئول الخدمة.</li></ul>`)}
-  <a class="btn accent block big" href="${joinUrl()}" dir="ltr" style="margin-bottom:24px">Open my page ➜</a>
+    <li><b>◎ Home</b> — ملخص الخدمة: عدد الخدام، آخر اجتماع، أحسن الخدام، ومين محتاج متابعة. وفيها شجرة الكريسماس وإرسال الهدايا.</li>
+    <li><b>👥 Members</b> — كل الخدام بأرقامهم وفرقهم وتقييمهم. تضيف خادم أو تعدّل بياناته، وتطلع كارت الـQR بتاعه.</li>
+    <li><b>▣ Check-in</b> — تسجّل الحضور بالـQR في اجتماع الحد والتدريب والكرنفال.</li>
+    <li><b>🚫 Absent</b> — اللي غابوا يوم الحد، وتبعتلهم رسالة افتقاد واحد واحد على الواتساب، ومعاها ملخص الاجتماع.</li>
+    <li><b>⚑ Missions</b> — الميشنز والحجوزات اللي جاية من الإيبارشيات، مين حجز، وتأكيد الفريق قبل الميشن.</li>
+    <li><b>📅 Events</b> — تعمل إيفنت بالمكان والخريطة والصورة، وتعرف مين جاي، وتسجّل حضوره.</li>
+    <li><b>🗺️ Plan</b> — خطة المرحلة الجاية، وكل خطوة والفريق المسئول عنها.</li>
+    <li><b>📚 Library</b> — ملفات وتفاصيل التدريبات والكرنفالات.</li>
+    <li><b>◈ Teams</b> — الفرق وليدر كل فريق، وتبعت رسالة لفريق كامل.</li>
+    <li><b>📣 Announcements</b> — تنزّل إعلان يظهر فوق في صفحة كل الخدام، وتبعته على الواتساب.</li></ul>`)}
+  ${st('٤. دورك كليدر',`<ul class="ldl"><li>تتابع الحضور والغياب وتفتقد اللي غاب.</li><li>تفكّر الخدام بالميشنز والإيفنتات قبلها.</li><li>أي تعديل كبير (مسح خادم أو تغيير بيانات) الأبليكيشن هيسألك قبل ما ينفذه، فاتأكد قبل ما توافق.</li></ul>`)}
+  ${st('٥. لينك الخدام',`<p>الخدام بيدخلوا من لينك تاني برقم موبايلهم، مش بالكود:</p><div class="card" dir="ltr" style="word-break:break-all;font-size:13px">${joinUrl()}</div>`)}
+  <a class="btn accent block big" href="${baseUrl()}" dir="ltr" style="margin-bottom:24px">Open the leaders' app ➜</a>
   </div>`;
 }
 // Admin: share the leaders' guide link (link + QR)
 function leadersShare(){
-  const u=leadersUrl(), t=`⭐ دليل الليدرز — Marathon\nإزاي تدخل الأبليكيشن وتقدر تعمل إيه كليدر 👇\n${u}`;
-  modal(`${mhead("⭐ Leaders' guide link")}<p class="small">Explains how leaders log in and what they can do in the app.</p>
+  const u=leadersUrl(), t=`⭐ دليل الليدرز — Marathon\nإزاي تدخل أبليكيشن الليدرز بالكود وتقدر تعمل إيه 👇\n${u}`;
+  modal(`${mhead("⭐ Leaders' guide link")}<p class="small">Explains how leaders log in with the code and what they can do. The code itself is not on the page — send it to each leader yourself.</p>
     <div class="card" style="word-break:break-all;font-size:13px">${esc(u)}</div><div id="ldQr" style="display:flex;justify-content:center;margin:8px 0"></div>
     <a class="btn ok block big" target="_blank" href="https://wa.me/?text=${encodeURIComponent(t)}">📲 Send on WhatsApp</a>
     <button class="btn ghost block mt8" onclick="copyText(${esc(JSON.stringify(u))})">Copy link</button>
