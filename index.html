@@ -262,6 +262,13 @@ img.av{object-fit:cover;background:#e5e7eb}
 .ny{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#b91c1c,#450a0a 75%);color:#fff;transition:opacity .6s;overflow:hidden}
 .ny.out{opacity:0}
 .ldw .ld h3{margin:0 0 8px}.ldw ol,.ldw ul{padding-inline-start:20px;margin:6px 0;line-height:1.9}.ldw .ldl li{margin-bottom:8px}.ldw b{direction:ltr;unicode-bidi:isolate}
+.xtree .orn.me{animation:none}.xtree .orn.me .sw{transform-box:fill-box;transform-origin:50% 0;animation:sw 2.6s ease-in-out infinite}
+.xtree .orn.drop{animation:drop 1.6s .4s cubic-bezier(.25,1.45,.5,1) both}.xtree .orn.drop .sw{animation:sw 2.6s 2s ease-in-out infinite}
+@keyframes drop{0%{transform:translateY(-420px)}100%{transform:translateY(0)}}@keyframes sw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.xtree .burst{transform-box:fill-box;transform-origin:center;opacity:0;animation:burst 1.4s 2s ease-out 3}@keyframes burst{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+.treetab.big{background:linear-gradient(90deg,#facc15,#f59e0b);color:#450a0a;padding:16px;animation:ttb 1.2s ease-in-out infinite}.treetab.big .tti{width:60px;height:60px;background:#fff}.treetab.big b{font-size:19px}.treetab.big small{color:#7c2d12}.treetab.big .tta{color:#450a0a}
+@keyframes ttb{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.landed{margin-top:10px;font-weight:800;color:#fde047;font-size:17px;animation:nyIn .6s 2s both}
 .treetab{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-radius:16px;background:#fff;color:#14532d;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;animation:ttp 1.6s ease-in-out infinite}
 .treetab .tti{width:48px;height:48px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;flex:none}
 .treetab b{display:block;font-size:17px}.treetab small{display:block;font-size:13px;color:#166534;font-weight:600}.treetab .tta{margin-left:auto;font-size:22px;font-weight:800;color:#b91c1c}
@@ -340,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29h';
+const APP_V = '2026-12-29i';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1832,20 +1839,23 @@ const VERSES = [
 function verseFor(id){ let h=0; String(id||'x').split('').forEach(c=>h=(h*31+c.charCodeAt(0))%997); return VERSES[h%VERSES.length]; }
 const ORN_C=['#ef4444','#facc15','#3b82f6','#f97316','#a855f7','#ec4899','#22d3ee','#f8fafc'];
 // The shared tree: every servant who opened the gift is an ornament with their first name.
+let DROP_ME=false;
 function xmasTreeSvg(tree, meId, big){
+  const drop=DROP_ME; DROP_ME=false;
   const on=(tree&&tree.on)||[]; const slots=[];
   for(let r=0;r<10;r++){ const y=96+r*36, hw=22+r*16, n=r+2; for(let k=0;k<n;k++) slots.push([180-hw+(2*hw*k/(n-1)), y+((k%2)?7:0)]); }
   // spread names over the whole tree (not top-down)
   const order=slots.map((_,i)=>i).sort((a,b)=>((a*37)%slots.length)-((b*37)%slots.length));
   const defs=ORN_C.map((c,i)=>`<radialGradient id="og${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".75"/></radialGradient>`).join('');
-  const meIdx=on.findIndex(p=>p.ID===meId);
-  const orn=on.slice(0,slots.length).map((p,i)=>{ const [x,y]=slots[order[i]]; const me=i===meIdx; const R=me?17:12; const ci=i%ORN_C.length;
-    return `<g class="orn${me?' me':''}" style="--d:${(i%12)*.1}s">
+  const meIdx=on.findIndex(p=>p.ID===meId); const ME_SLOT=17; // middle of the tree, easy to see
+  const order2=order.filter(i=>i!==ME_SLOT); let oi=0;
+  const orn=on.slice(0,slots.length).map((p,i)=>{ const me=i===meIdx; const [x,y]=slots[me?ME_SLOT:order2[oi++]]; const R=me?17:12; const ci=i%ORN_C.length;
+    return `<g class="orn${me?' me':''}${me&&drop?' drop':''}" style="--d:${(i%12)*.1}s">${me?`<circle class="burst" cx="${x}" cy="${y}" r="${R+4}" fill="none" stroke="#fde047" stroke-width="3"/>`:''}<g class="sw">
       <line x1="${x}" y1="${y-R-9}" x2="${x}" y2="${y-R-3}" stroke="#fde68a" stroke-width="1.5"/>
       <rect x="${x-R*.32}" y="${y-R-4}" width="${R*.64}" height="5" rx="1.5" fill="#d4a017"/>
       <circle cx="${x}" cy="${y}" r="${R}" fill="url(#og${ci})" stroke="${me?'#fff':'rgba(0,0,0,.15)'}" stroke-width="${me?3:1}"/>
       <path d="M${x-R*.7} ${y+R*.15} Q${x} ${y+R*.45} ${x+R*.7} ${y+R*.15}" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/>
-      ${me||big?`<text x="${x}" y="${y+R+(me?15:11)}" text-anchor="middle" font-size="${me?13:9}" font-weight="800" fill="#fff" stroke="#14532d" stroke-width="3" paint-order="stroke">${esc(p.Name)}</text>`:''}</g>`; }).join('');
+      ${me||big?`<text x="${x}" y="${y+R+(me?15:11)}" text-anchor="middle" font-size="${me?13:9}" font-weight="800" fill="#fff" stroke="#14532d" stroke-width="3" paint-order="stroke">${esc(p.Name)}</text>`:''}</g></g>`; }).join('');
   const lights=Array.from({length:26},(_,i)=>{ const r=i%10, y=104+r*36, hw=22+r*16; const x=180+(i%2?1:-1)*hw*.85; return `<circle class="lt" style="--d:${(i%6)*.25}s" cx="${x}" cy="${y}" r="2.4" fill="${['#fde047','#fca5a5','#93c5fd'][i%3]}"/>`; }).join('');
   return `<svg viewBox="0 0 360 480" class="xtree" aria-label="Christmas tree"><defs>${defs}</defs>
     <rect x="164" y="430" width="32" height="40" rx="4" fill="#7c2d12"/>
@@ -1860,7 +1870,7 @@ function xmasTreeCard(tree, opts={}){
   return `<div class="card xcard"><div class="row between"><h3 class="mb0" style="color:#fff">🎄 Marathon Christmas tree</h3><span class="xcnt">${on.length}${total?' / '+total:''}</span></div>
     <div class="small" style="color:#dcfce7">Every servant who opens their Christmas gift hangs an ornament with their name.</div>
     ${xmasTreeSvg(tree, opts.meId, opts.big)}
-    ${opts.meId? (meOn? `<div class="xme">✨ Your ornament is on the tree</div>` : `<button class="treetab" onclick="giftShow()"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>Open your gift</b><small>افتح هديتك وعلّق كورتك باسمك</small></span><span class="tta">➜</span></button>`) : ''}
+    ${opts.meId? (meOn? (opts.landed?`<div class="landed">✨ ${esc(((tree.on.find(p=>p.ID===opts.meId)||{}).Name)||'')}, your ornament is on the tree!</div>`:`<div class="xme">✨ Your ornament is on the tree</div>`) : `<button class="treetab" onclick="giftShow()"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>Open your gift</b><small>افتح هديتك وعلّق كورتك باسمك</small></span><span class="tta">➜</span></button>`) : ''}
     ${on.length?`<div class="xnames">${on.slice().reverse().slice(0,opts.big?200:30).map(p=>`<span${p.ID===opts.meId?' class="me"':''}>${esc(p.Name)}</span>`).join('')}${!opts.big&&on.length>30?`<span>+${on.length-30}</span>`:''}</div>`:''}
     ${opts.extra||''}</div>`;
 }
@@ -1914,7 +1924,7 @@ function giftShow(info){
      <div class="gv" dir="rtl">«${esc(v)}»<small>${esc(ref)}</small></div>
      ${info.msg?`<div class="gm" dir="auto">${esc(info.msg)}</div>`:''}
      <div class="gy">✨ Happy New Year 2027 ✨</div></div>
-     ${info.ID==='LEADER'?`<button class="btn block big xbtn mt12" onclick="giftClose()">🎄 See the servants' tree</button>`:`<button class="treetab mt12" id="gHang" onclick="giftHang(this)"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>Open the Marathon tree</b><small>افتح الشجرة وعلّق كورتك باسمك</small></span><span class="tta">➜</span></button>
+     ${info.ID==='LEADER'?`<button class="btn block big xbtn mt12" onclick="giftClose()">🎄 See the servants' tree</button>`:`<div class="small" style="margin-top:14px;font-weight:700">👇 Your ornament is ready — see it on the tree</div><button class="treetab big mt8" id="gHang" onclick="giftHang(this)"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>🎄 See my ornament on the tree</b><small>كورتك متعلّقة باسمك — دوس وشوفها</small></span><span class="tta">➜</span></button>
      <button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button>`}</div>`;
   document.body.appendChild(d);
 }
@@ -1922,12 +1932,13 @@ function giftClose(){ const d=$('#giftOv'); if(d) d.remove(); if(GIFT&&GIFT.ID){
 function giftOpen(){ const d=$('#giftOv'); if(!d||d.classList.contains('opened')) return; d.classList.add('opened');
   const conf=document.createElement('div'); conf.className='confetti'; conf.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${50+(i%2?1:-1)*(i*3%45)}%;background:${ORN_C[i%ORN_C.length]};--d:${(i%10)*.05}s;--x:${(i%2?1:-1)*(20+i*4)}px"></i>`).join(''); d.appendChild(conf);
   setTimeout(()=>{ d.querySelector('.g1').classList.add('hidden'); d.querySelector('.g2').classList.remove('hidden'); },900);
-  if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} } }
+  if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} }
+  if(GIFT&&GIFT.ID&&GIFT.ID!=='LEADER') window._hangP=api('xmasOpen',{key:GIFT.ID},false).catch(()=>null); }
 async function giftHang(b){
-  const tree=await run(b, ()=>api('xmasOpen',{key:GIFT.ID},false)).catch(()=>null);
+  const tree=await run(b, ()=>(window._hangP||api('xmasOpen',{key:GIFT.ID},false))).catch(()=>null); window._hangP=null;
   if(!tree||!tree.on) return; GIFT.tree=tree; if(PUB) PUB.xmas=tree;
   if(Q.get('gift')){ try{ localStorage.setItem('mm_me', JSON.stringify({ID:GIFT.ID,Name:GIFT.Name})); }catch(e){} }
-  const g2=$('#giftOv .g2'); g2.innerHTML=`${xmasTreeCard(tree,{meId:GIFT.ID})}<button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button><button class="btn block big xbtn mt8" onclick="giftClose()">${Q.get('gift')?'Open my Marathon page ➜':'Done 🎄'}</button>`;
+  DROP_ME=true; const g2=$('#giftOv .g2'); g2.innerHTML=`${xmasTreeCard(tree,{meId:GIFT.ID, landed:true})}<button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button><button class="btn block big xbtn mt8" onclick="giftClose()">${Q.get('gift')?'Open my Marathon page ➜':'Done 🎄'}</button>`;
 }
 function giftCard(){ const m=GIFT; shareXmasCard({ID:m.ID,Name:m.Name,Photo:m.Photo}, `🎄 Merry Christmas from ${(PUB&&PUB.serviceName)||'Marathon'}!`); }
 async function viewGift(id){
