@@ -289,7 +289,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 .gm{margin-top:14px;padding:12px;background:#fef9c3;border-radius:12px;white-space:pre-wrap;font-weight:600}.gy{margin-top:14px;font-weight:800;color:#b45309}
 .xbtn{background:linear-gradient(90deg,#facc15,#f59e0b)!important;color:#450a0a!important;font-weight:800!important;border:0!important}
 .gsave{background:rgba(255,255,255,.15)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important}
-.xcard{background:linear-gradient(180deg,#14532d,#052e16)!important;color:#fff;text-align:center}.xcard .row{text-align:left}
+.xcard{background:linear-gradient(180deg,rgba(20,83,45,.62),rgba(5,46,22,.80) 70%,rgba(5,46,22,.92)),url(xmas-bg.jpg) center top/cover!important;color:#fff;text-align:center;position:relative;overflow:hidden}.xcard>*{position:relative}.xcard .snows{position:absolute;inset:0;pointer-events:none;z-index:0}.xcard h3,.xcard .small{text-shadow:0 1px 4px rgba(0,0,0,.6)}.xcard .row{text-align:left}
 .xcnt{background:#facc15;color:#450a0a;font-weight:800;border-radius:20px;padding:2px 10px}
 .xtree{width:100%;max-width:340px;margin:6px auto 0;display:block}.xtree .lt{animation:tw 1.4s var(--d) infinite alternate}.xtree .orn{animation:oIn .6s var(--d) both;transform-box:fill-box;transform-origin:center}.xtree .orn.me circle:first-of-type{filter:drop-shadow(0 0 6px #fde047)}
 .xtree .tstar{animation:tw 1.2s infinite alternate}
@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29k';
+const APP_V = '2026-12-29l';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1869,7 +1869,7 @@ function xmasTreeSvg(tree, meId, big){
 }
 function xmasTreeCard(tree, opts={}){
   const on=(tree&&tree.on)||[], total=(tree&&tree.total)||0, meOn=opts.meId&&on.some(p=>p.ID===opts.meId);
-  return `<div class="card xcard"><div class="row between"><h3 class="mb0" style="color:#fff">🎄 Marathon Christmas tree</h3><span class="xcnt">${on.length}${total?' / '+total:''}</span></div>
+  return `<div class="card xcard"><div class="snows">${Array.from({length:14},(_,i)=>`<i class="snow" style="left:${(i*7+4)%100}%;--s:${(i*0.43)%3}s;--t:${6+i%4}s">❄</i>`).join('')}</div><div class="row between"><h3 class="mb0" style="color:#fff">🎄 Marathon Christmas tree</h3><span class="xcnt">${on.length}${total?' / '+total:''}</span></div>
     <div class="small" style="color:#dcfce7">Every servant who opens their Christmas gift hangs an ornament with their name.</div>
     ${xmasTreeSvg(tree, opts.meId, opts.big)}
     ${opts.meId? (meOn? (opts.landed?`<div class="landed">✨ ${esc(((tree.on.find(p=>p.ID===opts.meId)||{}).Name)||'')}, your ornament is on the tree!</div>`:`<div class="xme">✨ Your ornament is on the tree</div>`) : `<button class="treetab" onclick="giftShow()"><span class="tti"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 2l3 5h-2l3 5h-2l3 5H7l3-5H8l3-5H9z" fill="#16a34a"/><rect x="10.5" y="17" width="3" height="4" fill="#7c2d12"/><circle cx="12" cy="2.5" r="1.6" fill="#facc15"/><circle cx="10" cy="10" r="1" fill="#ef4444"/><circle cx="14" cy="14" r="1" fill="#3b82f6"/></svg></span><span><b>Open your gift</b><small>افتح هديتك وعلّق كورتك باسمك</small></span><span class="tta">➜</span></button>`) : ''}
