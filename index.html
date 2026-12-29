@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29w';
+const APP_V = '2026-12-29x';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1962,11 +1962,11 @@ function giftAuto(){ if(!GIFT_ON||!ME||!PUB) return;
 
 /* ---- Leaders' app: Christmas panel ---- */
 /* ---- The leaders (all use the leaders' code) ---- */
-const LEADERS=[{full:'Kyrillos Moussa',short:'Kyrillos'},{full:'Fr. Mina Atta',short:'Abouna Mina'},{full:'Dr. Phoebe Latif',short:'Dr. Phoebe',phone:'01001423215'},{full:'Magdy Youssef',short:'Magdy'}];
+const LEADERS=[{full:'Kyrillos Moussa',short:'Kyrillos'},{full:'Fr. Mina Atta',short:'Abouna Mina'},{full:'Dr. Phoebe Latif',short:'Dr. Phoebe',phone:'01001423215'},{full:'Magdy Youssef',short:'Magdy',giftOnly:true}];
 function myLeader(){ try{ const n=localStorage.getItem('mm_leader'); return LEADERS.find(l=>l.full===n)||null; }catch(e){ return null; } }
 function whoAmI(cb, force){ const me=myLeader(); if(me&&!force){ cb&&cb(me); return; }
   window._pickLeader=(i)=>{ try{ localStorage.setItem('mm_leader',LEADERS[i].full); }catch(e){} closeModal(); if(typeof render==='function'&&S) render(); cb&&cb(LEADERS[i]); };
-  modal(`${mhead('👋 Who is using the app?')}<p class="small">So the app greets you by name. Asked once on this phone.</p>${LEADERS.map((l,i)=>`<button class="btn block big mt8" onclick="_pickLeader(${i})">${esc(l.full)}</button>`).join('')}`); }
+  modal(`${mhead('👋 Who is using the app?')}<p class="small">So the app greets you by name. Asked once on this phone.</p>${LEADERS.map((l,i)=>l.giftOnly?'':`<button class="btn block big mt8" onclick="_pickLeader(${i})">${esc(l.full)}</button>`).join('')}`); }
 // A leader's gift sent by link (no code needed — shows only the gift and the servants' tree)
 async function viewLeaderGift(i){ const l=LEADERS[i]||LEADERS[0]; $('#hdrSub').textContent='Christmas gift'; $('#main').innerHTML='<div class="empty">🎁 Getting your gift…</div>';
   let tree={on:[],total:0}, msg=''; try{ const pub=await api('publicMissions',{},false); tree=pub.xmas||tree; }catch(e){} try{ msg=(await api('leaderGift',{i},false)).msg||''; }catch(e){}
@@ -1976,7 +1976,7 @@ function leaderGiftUrl(i){ return baseUrl()+'?lgift='+i; }
 function xmasLeaders(){ const me=myLeader();
   modal(`${mhead('⭐ Gift for the leaders')}<p class="small">Each leader gets their own gift link — no code needed. It shows only the gift and the servants' tree.</p>
    <div class="list">${LEADERS.map((l,i)=>{ const t=`🎄 Merry Christmas ${l.short}!\nGet your gift here 🎁\n${leaderGiftUrl(i)}`; const sent=qSent('xmas_leaders').includes('L'+i);
-     return `<div class="it" style="cursor:default"><div class="av" style="background:#b91c1c">⭐</div><div class="grow"><div class="nm">${esc(l.full)}${me&&me.full===l.full?' <span class="badge">You</span>':''}</div><div class="sub">${l.phone?esc(l.phone):'Pick the chat in WhatsApp'}</div></div>${sent?'<span class="pill p-Confirmed">✓ Sent</span>':''}${(S.settings&&S.settings['XMAS_MSG_L'+i])?'<span title="Has a personal message">💌</span>':''}<button class="btn sm ok" onclick="xmasLeaderOne(${i})">Send</button></div>`; }).join('')}</div>`); }
+     return `<div class="it" style="cursor:default"><div class="av" style="background:#b91c1c">⭐</div><div class="grow"><div class="nm">${esc(l.full)}${me&&me.full===l.full?' <span class="badge">You</span>':''}</div><div class="sub">${l.giftOnly?'Gift & tree only · ':''}${l.phone?esc(l.phone):'Pick the chat in WhatsApp'}</div></div>${sent?'<span class="pill p-Confirmed">✓ Sent</span>':''}${(S.settings&&S.settings['XMAS_MSG_L'+i])?'<span title="Has a personal message">💌</span>':''}<button class="btn sm ok" onclick="xmasLeaderOne(${i})">Send</button></div>`; }).join('')}</div>`); }
 function xmasLeaderOne(i){ const l=LEADERS[i]; const cur=(S.settings&&S.settings['XMAS_MSG_L'+i])||'';
   modal(`${mhead('💌 Message for '+esc(l.short))}<div class="sub">Shows only inside ${esc(l.short)}'s gift — WhatsApp gets just the short line and the gift link</div>
     <textarea class="in mt12" id="lMsg" rows="5" dir="auto" placeholder="اكتب رسالتك لـ ${esc(l.short)} …">${esc(cur)}</textarea>
