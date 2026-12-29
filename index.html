@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29zb';
+const APP_V = '2026-12-29zc';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -437,7 +437,7 @@ function askEdit(action, d){
 const BACKEND_WANT = '2026-12-29f';
 function autoServerUpdate(v){
   if(!v || v>=BACKEND_WANT || window._suBusy) return; window._suBusy=true;
-  api('selfUpdate',{v:BACKEND_WANT},false).then(r=>{ window._suBusy=false; if(r&&r.updated&&!(r.backendV>=BACKEND_WANT)){ window._suTry=(window._suTry||0)+1; if(window._suTry<4) setTimeout(()=>autoServerUpdate(v),90000); return; } if(r&&r.updated&&r.backendV>=BACKEND_WANT){ try{ if(sessionStorage.getItem('mm_su')===BACKEND_WANT) return; sessionStorage.setItem('mm_su',BACKEND_WANT); }catch(e){} toast('Server updated ✓','ok'); setTimeout(()=>location.reload(),1200); } }).catch(e=>console.log('selfUpdate',e.message));
+  api('selfUpdate',{v:BACKEND_WANT},false).then(r=>{ window._suBusy=false; if(r&&r.updated&&!(r.backendV>=BACKEND_WANT)){ window._suTry=(window._suTry||0)+1; if(window._suTry<4) setTimeout(()=>autoServerUpdate(v),90000); return; } if(r&&r.updated&&r.backendV>=BACKEND_WANT){ try{ if(sessionStorage.getItem('mm_su')===BACKEND_WANT) return; sessionStorage.setItem('mm_su',BACKEND_WANT); }catch(e){} if(Q.has('lgift')||Q.get('gift')) return; toast('Server updated ✓','ok'); setTimeout(()=>location.reload(),1200); } }).catch(e=>console.log('selfUpdate',e.message));
 }
 async function api(action, data={}, admin=true){
   if(!API || API.includes('PASTE_')) throw new Error('API URL is not set in config.js');
@@ -1947,8 +1947,11 @@ async function giftOpen(){ const d=$('#giftOv'); if(!d||d.classList.contains('op
   if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} }
   if(GIFT&&GIFT.ID) window._hangP=(GIFT.leader?api('leaderOpen',{i:GIFT.LI},false):api('xmasOpen',{key:GIFT.ID},false)).catch(()=>null); }
 async function giftHang(b){
-  const tree=await run(b, ()=>(window._hangP||(GIFT.leader?api('leaderOpen',{i:GIFT.LI},false):api('xmasOpen',{key:GIFT.ID},false)))).catch(()=>null); window._hangP=null;
-  if(!tree||!tree.on) return; GIFT.tree=tree; if(PUB) PUB.xmas=tree;
+  const hang=()=>GIFT.leader?api('leaderOpen',{i:GIFT.LI},false):api('xmasOpen',{key:GIFT.ID},false);
+  let tree=await run(b, ()=>(window._hangP||hang())).catch(()=>null); window._hangP=null;
+  if(!tree||!tree.on){ // server still on an older version: update it, then try once more
+    try{ if(b){ b.disabled=true; b.innerHTML='🎄 Getting the tree ready…'; } await api('selfUpdate',{v:BACKEND_WANT},false); tree=await hang(); }catch(e){ tree=null; }
+    if(!tree||!tree.on){ tree=GIFT.tree||(PUB&&PUB.xmas)||{on:[],total:0}; toast('Your ornament will appear soon — try again in a minute 🎄'); } } GIFT.tree=tree; if(PUB) PUB.xmas=tree;
   DROP_ME=true; const g2=$('#giftOv .g2'); g2.innerHTML=`${xmasTreeCard(tree,{meId:GIFT.ID, landed:true})}<button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button><button class="btn block big xbtn mt8" onclick="giftClose()">Done 🎄</button>`;
 }
 function giftCard(){ const m=GIFT; shareXmasCard({ID:m.ID,Name:m.Name,Photo:m.Photo}, `🎄 Merry Christmas from ${(PUB&&PUB.serviceName)||'Marathon'}!`); }
@@ -1981,7 +1984,7 @@ function whoAmI(cb, force){ const me=myLeader(); if(me&&!force){ cb&&cb(me); ret
 async function viewLeaderGift(i){ const l=LEADERS[i]||LEADERS[0]; $('#hdrSub').textContent='Christmas gift'; $('#main').innerHTML='<div class="empty">🎁 Getting your gift…</div>';
   const LMSG='Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏';
   giftShow({ID:'L'+i,leader:true,LI:i,Name:l.full,First:l.short,pending:true});
-  window._giftP=Promise.all([api('publicMissions',{},false).catch(()=>({})), api('leaderGift',{i},false).catch(()=>({}))]).then(([pub,lg])=>{ const tree=pub.xmas||{on:[],total:0};
+  window._giftP=Promise.all([api('publicMissions',{},false).catch(()=>({})), api('leaderGift',{i},false).catch(()=>({}))]).then(([pub,lg])=>{ const tree=pub.xmas||{on:[],total:0}; autoServerUpdate(pub.backendV);
     GIFT={ID:'L'+i,leader:true,LI:i,Name:l.full,First:l.short,msg:lg.msg||LMSG,tree}; $('#main').innerHTML=xmasTreeCard(tree,{big:true}); return GIFT; });
 }
 function leaderGiftUrl(i){ return baseUrl()+'?lgift='+i; }
