@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29i';
+const APP_V = '2026-12-29j';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -434,7 +434,7 @@ function askEdit(action, d){
   return '';
 }
 /* The server updates itself from GitHub when it is older than this (no laptop needed). Keep equal to BACKEND_V in backend/Code.gs. */
-const BACKEND_WANT = '2026-12-29b';
+const BACKEND_WANT = '2026-12-29c';
 function autoServerUpdate(v){
   if(!v || v>=BACKEND_WANT || window._suBusy) return; window._suBusy=true;
   api('selfUpdate',{v:BACKEND_WANT},false).then(r=>{ if(r&&r.updated&&r.backendV>=BACKEND_WANT){ try{ if(sessionStorage.getItem('mm_su')===BACKEND_WANT) return; sessionStorage.setItem('mm_su',BACKEND_WANT); }catch(e){} toast('Server updated ✓','ok'); setTimeout(()=>location.reload(),1200); } }).catch(e=>console.log('selfUpdate',e.message));
@@ -1782,7 +1782,7 @@ let ME = null, PUB = null, PLIB = null, PTEAM = null, JV = 'missions';
 try{ ME = JSON.parse(localStorage.getItem('mm_me')||'null'); }catch(e){}
 async function viewJoin(){
   try{ document.querySelector('link[rel=manifest]').href='manifest-join.webmanifest'; }catch(e){}
-  $('#hdrSub').textContent='Mission sign-up';
+  $('#hdrSub').textContent='My profile';
   if(!ME) return joinLogin();
   if(Q.has('ny')){ try{ sessionStorage.removeItem('mm_ny'); }catch(e){} }
   nySplash();
@@ -1849,12 +1849,13 @@ function xmasTreeSvg(tree, meId, big){
   const defs=ORN_C.map((c,i)=>`<radialGradient id="og${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".75"/></radialGradient>`).join('');
   const meIdx=on.findIndex(p=>p.ID===meId); const ME_SLOT=17; // middle of the tree, easy to see
   const order2=order.filter(i=>i!==ME_SLOT); let oi=0;
-  const orn=on.slice(0,slots.length).map((p,i)=>{ const me=i===meIdx; const [x,y]=slots[me?ME_SLOT:order2[oi++]]; const R=me?17:12; const ci=i%ORN_C.length;
+  const orn=on.slice(0,slots.length).map((p,i)=>{ const me=i===meIdx; const [x,y]=slots[me?ME_SLOT:order2[oi++]]; const R=p.Photo?(me?21:15):(me?17:12); const ci=i%ORN_C.length;
     return `<g class="orn${me?' me':''}${me&&drop?' drop':''}" style="--d:${(i%12)*.1}s">${me?`<circle class="burst" cx="${x}" cy="${y}" r="${R+4}" fill="none" stroke="#fde047" stroke-width="3"/>`:''}<g class="sw">
       <line x1="${x}" y1="${y-R-9}" x2="${x}" y2="${y-R-3}" stroke="#fde68a" stroke-width="1.5"/>
       <rect x="${x-R*.32}" y="${y-R-4}" width="${R*.64}" height="5" rx="1.5" fill="#d4a017"/>
-      <circle cx="${x}" cy="${y}" r="${R}" fill="url(#og${ci})" stroke="${me?'#fff':'rgba(0,0,0,.15)'}" stroke-width="${me?3:1}"/>
-      <path d="M${x-R*.7} ${y+R*.15} Q${x} ${y+R*.45} ${x+R*.7} ${y+R*.15}" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/>
+      ${p.Photo?`<clipPath id="oc${i}"><circle cx="${x}" cy="${y}" r="${R-2}"/></clipPath><circle cx="${x}" cy="${y}" r="${R}" fill="${ORN_C[ci]}" stroke="${me?'#fff':ORN_C[ci]}" stroke-width="${me?3:1}"/><image href="${photoUrl(p.Photo,96)}" x="${x-R+2}" y="${y-R+2}" width="${2*R-4}" height="${2*R-4}" preserveAspectRatio="xMidYMid slice" clip-path="url(#oc${i})"/><circle cx="${x}" cy="${y}" r="${R-2}" fill="none" stroke="${ORN_C[ci]}" stroke-width="3"/><ellipse cx="${x-R*.35}" cy="${y-R*.45}" rx="${R*.3}" ry="${R*.16}" fill="#fff" opacity=".45"/>`
+      :`<circle cx="${x}" cy="${y}" r="${R}" fill="url(#og${ci})" stroke="${me?'#fff':'rgba(0,0,0,.15)'}" stroke-width="${me?3:1}"/>
+      <path d="M${x-R*.7} ${y+R*.15} Q${x} ${y+R*.45} ${x+R*.7} ${y+R*.15}" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/>`}
       ${me||big?`<text x="${x}" y="${y+R+(me?15:11)}" text-anchor="middle" font-size="${me?13:9}" font-weight="800" fill="#fff" stroke="#14532d" stroke-width="3" paint-order="stroke">${esc(p.Name)}</text>`:''}</g></g>`; }).join('');
   const lights=Array.from({length:26},(_,i)=>{ const r=i%10, y=104+r*36, hw=22+r*16; const x=180+(i%2?1:-1)*hw*.85; return `<circle class="lt" style="--d:${(i%6)*.25}s" cx="${x}" cy="${y}" r="2.4" fill="${['#fde047','#fca5a5','#93c5fd'][i%3]}"/>`; }).join('');
   return `<svg viewBox="0 0 360 480" class="xtree" aria-label="Christmas tree"><defs>${defs}</defs>
