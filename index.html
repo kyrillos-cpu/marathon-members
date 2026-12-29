@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29r';
+const APP_V = '2026-12-29s';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -563,6 +563,7 @@ async function boot(){
   netBadge();
   if(Q.get('card')) return viewCard(Q.get('card'));
   if(Q.get('gift')) return viewGift(Q.get('gift'));
+  if(Q.has('lgift')) return viewLeaderGift(Number(Q.get('lgift')));
   if(Q.has('leaders')) return viewLeaders();
   if(Q.has('join')) return viewJoin();
   if(!CODE) return viewLogin();
@@ -1934,7 +1935,7 @@ function giftShow(info){
      <button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button>`}</div>`;
   document.body.appendChild(d);
 }
-function giftClose(){ const d=$('#giftOv'); if(d) d.remove(); if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} } if(Q.get('gift')&&GIFT&&GIFT.ID!=='LEADER'){ location.href=joinUrl(); return; } if(ME&&PUB) renderJoin(); }
+function giftClose(){ const d=$('#giftOv'); if(d) d.remove(); if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} } if(Q.get('gift')&&GIFT&&GIFT.ID!=='LEADER'){ location.href=joinUrl(); return; } if(Q.has('lgift')) return; if(ME&&PUB) renderJoin(); }
 function giftOpen(){ const d=$('#giftOv'); if(!d||d.classList.contains('opened')) return; d.classList.add('opened');
   const conf=document.createElement('div'); conf.className='confetti'; conf.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${50+(i%2?1:-1)*(i*3%45)}%;background:${ORN_C[i%ORN_C.length]};--d:${(i%10)*.05}s;--x:${(i%2?1:-1)*(20+i*4)}px"></i>`).join(''); d.appendChild(conf);
   setTimeout(()=>{ d.querySelector('.g1').classList.add('hidden'); d.querySelector('.g2').classList.remove('hidden'); },900);
@@ -1967,6 +1968,12 @@ function myLeader(){ try{ const n=localStorage.getItem('mm_leader'); return LEAD
 function whoAmI(cb, force){ const me=myLeader(); if(me&&!force){ cb&&cb(me); return; }
   window._pickLeader=(i)=>{ try{ localStorage.setItem('mm_leader',LEADERS[i].full); }catch(e){} closeModal(); if(typeof render==='function'&&S) render(); cb&&cb(LEADERS[i]); };
   modal(`${mhead('👋 Who is using the app?')}<p class="small">So the app greets you by name. Asked once on this phone.</p>${LEADERS.map((l,i)=>`<button class="btn block big mt8" onclick="_pickLeader(${i})">${esc(l.full)}</button>`).join('')}`); }
+// A leader's gift sent by link (no code needed — shows only the gift and the servants' tree)
+async function viewLeaderGift(i){ const l=LEADERS[i]||LEADERS[0]; $('#hdrSub').textContent='Christmas gift'; $('#main').innerHTML='<div class="empty">🎁 Getting your gift…</div>';
+  let tree={on:[],total:0}; try{ const pub=await api('publicMissions',{},false); tree=pub.xmas||tree; }catch(e){}
+  GIFT=null; giftShow({ID:'LEADER',Name:l.full,First:l.short,msg:'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree});
+  $('#main').innerHTML=xmasTreeCard(tree,{big:true}); }
+function leaderGiftUrl(i){ return baseUrl()+'?lgift='+i; }
 function leaderGiftAuto(){ setTimeout(()=>whoAmI(me=>{ if(!GIFT_ON) return; try{ if(localStorage.getItem('mm_gift_LEADER')) return; }catch(e){}
   if(!$('#giftOv')) giftShow({ID:'LEADER',Name:me.full,First:me.short,msg:'Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏',tree:S&&S.xmas}); }),3400); }
 function xmasAdmin(){
