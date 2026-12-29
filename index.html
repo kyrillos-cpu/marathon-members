@@ -340,7 +340,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29g';
+const APP_V = '2026-12-29h';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1953,11 +1953,11 @@ function xmasAdmin(){
     ${left.length?`<button class="btn block mt8 gsave" onclick="xmasRemind()">🔔 Remind the ${left.length} not on the tree yet</button>`:'<div class="xme">🎉 Everyone is on the tree!</div>'}`});
 }
 async function xmasSaveMsg(b){ S.settings=await run(b,()=>api('saveSettings',{settings:{XMAS_MSG:$('#xMsg').value.trim()}})); saveCache(); toast('Saved ✓','ok'); }
-const GIFT_TEXT = `🎄 Merry Christmas {FIRST}!\nاستلم هديتك من هنا 🎁\n{LINK}`;
+const GIFT_TEXT = `🎄 Merry Christmas {FIRST}!\nGet your gift here 🎁\n{LINK}`;
 function xmasSendGifts(){ sendToPeople('🎁 Christmas gift', 'xmas_gift', GIFT_TEXT); }
 function xmasRemind(){ const onIds=((S.xmas&&S.xmas.on)||[]).map(p=>p.ID);
   const ppl=S.members.filter(m=>m.Status!=='Inactive'&&m.Phone&&!onIds.includes(m.ID)).sort((a,b)=>a.Name.localeCompare(b.Name));
-  startQueue('🔔 Christmas tree reminder','xmas_rem_'+todayStr(), ppl.map(m=>({id:m.ID,name:m.Name,phone:m.Phone,msg:`🎄 Merry Christmas ${(m.Name||'').split(' ')[0]}!\nشجرة ماراثون بتتملي… وفاضل مكانك عليها\nاستلم هديتك من هنا 🎁\n${giftUrl(m.ID)}`}))); }
+  startQueue('🔔 Christmas tree reminder','xmas_rem_'+todayStr(), ppl.map(m=>({id:m.ID,name:m.Name,phone:m.Phone,msg:`🎄 Merry Christmas ${(m.Name||'').split(' ')[0]}!\nشجرة ماراثون بتتملي… وفاضل مكانك عليها\nGet your gift here 🎁\n${giftUrl(m.ID)}`}))); }
 function xmasCards(){
   const act=S.members.filter(m=>m.Status!=='Inactive').sort((a,b)=>a.Name.localeCompare(b.Name)); const sent=qSent('xmas_card');
   modal(`${mhead('📷 Personal Christmas cards')}<p class="small">Pick a servant, write a personal message to them, and send it with a picture card of their name and photo. Then pick the person in WhatsApp.</p>
@@ -1973,7 +1973,7 @@ async function xmasCardGo(id,b){ const m=S.members.find(x=>x.ID===id); const msg
   const old=(S.settings&&S.settings['XMAS_MSG_'+m.ID])||'';
   if(msg!==old){ try{ S.settings=await run(b,()=>api('saveSettings',{settings:{['XMAS_MSG_'+m.ID]:msg}})); saveCache(); }catch(e){ return; } }
   closeModal(); const general=(S.settings&&S.settings.XMAS_MSG)||'';
-  shareXmasCard(m, `🎄 Merry Christmas ${first}!\nاستلم هديتك من هنا 🎁\n${giftUrl(m.ID)}`, ()=>{ qMark('xmas_card',m.ID); }); }
+  shareXmasCard(m, `🎄 Merry Christmas ${first}!\nGet your gift here 🎁\n${giftUrl(m.ID)}`, ()=>{ qMark('xmas_card',m.ID); }); }
 
 /* ---- Put the app on the phone's home screen ---- */
 let INSTALL_EVT=null; window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); INSTALL_EVT=e; });
