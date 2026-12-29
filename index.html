@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29u';
+const APP_V = '2026-12-29v';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1935,7 +1935,7 @@ function giftShow(info){
      <button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button>`}</div>`;
   document.body.appendChild(d);
 }
-function giftClose(){ const d=$('#giftOv'); if(d) d.remove(); if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} } if(Q.get('gift')&&GIFT&&GIFT.ID!=='LEADER'){ location.href=joinUrl(); return; } if(Q.has('lgift')) return; if(ME&&PUB) renderJoin(); }
+function giftClose(){ const d=$('#giftOv'); if(d) d.remove(); if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} } if(Q.get('gift')){ if(GIFT&&GIFT.tree) $('#main').innerHTML=xmasTreeCard(GIFT.tree,{meId:GIFT.ID}); return; } if(Q.has('lgift')) return; if(ME&&PUB) renderJoin(); }
 function giftOpen(){ const d=$('#giftOv'); if(!d||d.classList.contains('opened')) return; d.classList.add('opened');
   const conf=document.createElement('div'); conf.className='confetti'; conf.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${50+(i%2?1:-1)*(i*3%45)}%;background:${ORN_C[i%ORN_C.length]};--d:${(i%10)*.05}s;--x:${(i%2?1:-1)*(20+i*4)}px"></i>`).join(''); d.appendChild(conf);
   setTimeout(()=>{ d.querySelector('.g1').classList.add('hidden'); d.querySelector('.g2').classList.remove('hidden'); },900);
@@ -1944,8 +1944,7 @@ function giftOpen(){ const d=$('#giftOv'); if(!d||d.classList.contains('opened')
 async function giftHang(b){
   const tree=await run(b, ()=>(window._hangP||api('xmasOpen',{key:GIFT.ID},false))).catch(()=>null); window._hangP=null;
   if(!tree||!tree.on) return; GIFT.tree=tree; if(PUB) PUB.xmas=tree;
-  if(Q.get('gift')){ try{ localStorage.setItem('mm_me', JSON.stringify({ID:GIFT.ID,Name:GIFT.Name})); }catch(e){} }
-  DROP_ME=true; const g2=$('#giftOv .g2'); g2.innerHTML=`${xmasTreeCard(tree,{meId:GIFT.ID, landed:true})}<button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button><button class="btn block big xbtn mt8" onclick="giftClose()">${Q.get('gift')?'Open my Marathon page ➜':'Done 🎄'}</button>`;
+  DROP_ME=true; const g2=$('#giftOv .g2'); g2.innerHTML=`${xmasTreeCard(tree,{meId:GIFT.ID, landed:true})}<button class="btn block mt8 gsave" onclick="giftCard()">📷 Get my Christmas card</button><button class="btn block big xbtn mt8" onclick="giftClose()">Done 🎄</button>`;
 }
 function giftCard(){ const m=GIFT; shareXmasCard({ID:m.ID,Name:m.Name,Photo:m.Photo}, `🎄 Merry Christmas from ${(PUB&&PUB.serviceName)||'Marathon'}!`); }
 async function viewGift(id){
