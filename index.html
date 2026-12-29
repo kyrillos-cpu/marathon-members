@@ -347,7 +347,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29o';
+const APP_V = '2026-12-29p';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1860,7 +1860,7 @@ function xmasTreeSvg(tree, meId, big){
       ${p.Photo?`<clipPath id="oc${i}"><circle cx="${x}" cy="${y}" r="${R-2}"/></clipPath><circle cx="${x}" cy="${y}" r="${R}" fill="${ORN_C[ci]}" stroke="${me?'#fff':ORN_C[ci]}" stroke-width="${me?3:1}"/><image href="${photoUrl(p.Photo,96)}" x="${x-R+2}" y="${y-R+2}" width="${2*R-4}" height="${2*R-4}" preserveAspectRatio="xMidYMid slice" clip-path="url(#oc${i})"/><circle cx="${x}" cy="${y}" r="${R-2}" fill="none" stroke="${ORN_C[ci]}" stroke-width="3"/><ellipse cx="${x-R*.35}" cy="${y-R*.45}" rx="${R*.3}" ry="${R*.16}" fill="#fff" opacity=".45"/>`
       :`<circle cx="${x}" cy="${y}" r="${R}" fill="url(#og${ci})" stroke="${me?'#fff':'rgba(0,0,0,.15)'}" stroke-width="${me?3:1}"/>
       <path d="M${x-R*.7} ${y+R*.15} Q${x} ${y+R*.45} ${x+R*.7} ${y+R*.15}" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/>`}
-      ${me||big?`<text x="${x}" y="${y+R+(me?15:11)}" text-anchor="middle" font-size="${me?13:9}" font-weight="800" fill="#fff" stroke="#14532d" stroke-width="3" paint-order="stroke">${esc(p.Name)}</text>`:''}</g></g>`; }).join('');
+      ${me||big||!p.Photo?`<text x="${x}" y="${y+R+(me?15:11)}" text-anchor="middle" font-size="${me?13:9}" font-weight="800" fill="#fff" stroke="#14532d" stroke-width="3" paint-order="stroke">${esc(p.Name)}</text>`:''}</g></g>`; }).join('');
   const lights=Array.from({length:26},(_,i)=>{ const r=i%10, y=104+r*36, hw=22+r*16; const x=180+(i%2?1:-1)*hw*.85; return `<circle class="lt" style="--d:${(i%6)*.25}s" cx="${x}" cy="${y}" r="2.4" fill="${['#fde047','#fca5a5','#93c5fd'][i%3]}"/>`; }).join('');
   return `<svg viewBox="0 0 360 500" class="xtree" aria-label="Christmas tree"><defs>${defs}</defs>
     <rect x="164" y="430" width="32" height="40" rx="4" fill="#7c2d12"/>
