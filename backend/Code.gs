@@ -11,7 +11,7 @@
  ****************************************************************/
 
 const ADMIN_CODE = 'CHANGE-ME';   // leaders' access code
-const BACKEND_V = '2026-12-29f';   // bump on every backend change — the app updates the server by itself
+const BACKEND_V = '2026-12-29g';   // bump on every backend change — the app updates the server by itself
 
 const SHEETS = {
   Members:    ['ID','Name','Phone','Teams','Role','Church','JoinDate','Status','Notes','CreatedAt','Email','Photo'],
@@ -92,10 +92,13 @@ function route_(action, d, code) {
     leaderOpen: d => { const i = Math.floor(Number(d.i)); const nm = LEADER_NAMES[i]; if (!nm) throw new Error('Leader not found');
       if (!readTable_('Xmas').some(r => r.MemberID === 'L' + i)) writeObj_('Xmas', { MemberID: 'L' + i, Name: nm, At: now_() });
       return xmasTree_(); },
-    leaderGift: d => ({ msg: settings_()['XMAS_MSG_L' + Number(d.i || 0)] || '' }),
+    leaderGift: d => { const i = Math.floor(Number(d.i || 0));
+      if (d.hang && LEADER_NAMES[i] && !readTable_('Xmas').some(r => r.MemberID === 'L' + i)) writeObj_('Xmas', { MemberID: 'L' + i, Name: LEADER_NAMES[i], At: now_() });
+      return { msg: settings_()['XMAS_MSG_L' + i] || '', tree: xmasTree_(), hung: !!d.hang }; },
     selfUpdate: selfUpdate_,
     gift: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found');
-      const st = settings_(); return { ID: m.ID, Name: m.Name, Photo: m.Photo || '', msg: st['XMAS_MSG_' + m.ID] || st.XMAS_MSG || '', tree: xmasTree_() }; },
+      if (d.hang && !readTable_('Xmas').some(r => r.MemberID === m.ID)) writeObj_('Xmas', { MemberID: m.ID, Name: m.Name, At: now_() });
+      const st = settings_(); return { ID: m.ID, Name: m.Name, Photo: m.Photo || '', msg: st['XMAS_MSG_' + m.ID] || st.XMAS_MSG || '', tree: xmasTree_(), hung: !!d.hang }; },
     xmasOpen: d => { const m = findMember_(d.key); if (!m || m.Status === 'Inactive') throw new Error('Member not found');
       if (!readTable_('Xmas').some(r => r.MemberID === m.ID)) writeObj_('Xmas', { MemberID: m.ID, Name: m.Name, At: now_() });
       return xmasTree_(); },

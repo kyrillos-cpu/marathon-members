@@ -12,7 +12,6 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script>
 window.OFFLINE_SKIP=['checkin','checkinBatch','library','memberCard','myTeam','teamAnnouncements','syncBookings','uploadPhoto','setMemberPhoto','importMembers','imageData','gift','selfUpdate'];
 /* ==== OFFLINE SAFE SAVE (v1) ====
@@ -103,7 +102,6 @@ window.OFFLINE_SKIP=['checkin','checkinBatch','library','memberCard','myTeam','t
 </script>
 <script src="config.js"></script>
 <script src="lib/qrcode.min.js"></script>
-<script src="lib/html5-qrcode.min.js"></script>
 <style>
 @font-face{font-family:'Bebas Neue';src:url(lib/bebas-neue.woff2) format('woff2');font-weight:400;font-display:swap}
 :root{
@@ -321,7 +319,7 @@ img.av{object-fit:cover;background:#e5e7eb}
 @media print{header.top,nav.tabs,.noprint{display:none!important}main{padding:0;max-width:none}body{background:#fff}.printgrid{grid-template-columns:repeat(3,1fr)}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link id="cairo-font" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
+<link id="cairo-font" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap">
 <style id="cairo-all">/* خط Cairo في كل الأبلكيشن */
 :root{--display:'Cairo',system-ui,sans-serif;--body:'Cairo',system-ui,sans-serif;--f-display:'Cairo',system-ui,sans-serif;--f-body:'Cairo',system-ui,sans-serif}
 body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif !important}</style>
@@ -347,7 +345,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29zc';
+const APP_V = '2026-12-29zd';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -434,7 +432,7 @@ function askEdit(action, d){
   return '';
 }
 /* The server updates itself from GitHub when it is older than this (no laptop needed). Keep equal to BACKEND_V in backend/Code.gs. */
-const BACKEND_WANT = '2026-12-29f';
+const BACKEND_WANT = '2026-12-29g';
 function autoServerUpdate(v){
   if(!v || v>=BACKEND_WANT || window._suBusy) return; window._suBusy=true;
   api('selfUpdate',{v:BACKEND_WANT},false).then(r=>{ window._suBusy=false; if(r&&r.updated&&!(r.backendV>=BACKEND_WANT)){ window._suTry=(window._suTry||0)+1; if(window._suTry<4) setTimeout(()=>autoServerUpdate(v),90000); return; } if(r&&r.updated&&r.backendV>=BACKEND_WANT){ try{ if(sessionStorage.getItem('mm_su')===BACKEND_WANT) return; sessionStorage.setItem('mm_su',BACKEND_WANT); }catch(e){} if(Q.has('lgift')||Q.get('gift')) return; toast('Server updated ✓','ok'); setTimeout(()=>location.reload(),1200); } }).catch(e=>console.log('selfUpdate',e.message));
@@ -1085,6 +1083,7 @@ async function openScanner(){
   const res=$('#scanRes'); res.className=''; res.textContent='Point the camera at a member QR';
   try{
     if(await startNative()) return;
+    if(typeof Html5Qrcode==='undefined') await new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='lib/html5-qrcode.min.js'; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); });
     scanner = new Html5Qrcode('reader',{verbose:false, formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE], experimentalFeatures:{useBarCodeDetectorIfSupported:true}});
     const vc=await camConstraints(); camBtn();
     await scanner.start(vc.deviceId?{deviceId:vc.deviceId}:{facingMode:'environment'}, {fps:25, disableFlip:true, qrbox:(w,h)=>{const s=Math.floor(Math.min(w,h)*0.85);return {width:s,height:s};}, aspectRatio:1,
@@ -1945,7 +1944,7 @@ async function giftOpen(){ const d=$('#giftOv'); if(!d||d.classList.contains('op
   const conf=document.createElement('div'); conf.className='confetti'; conf.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${50+(i%2?1:-1)*(i*3%45)}%;background:${ORN_C[i%ORN_C.length]};--d:${(i%10)*.05}s;--x:${(i%2?1:-1)*(20+i*4)}px"></i>`).join(''); d.appendChild(conf);
   setTimeout(()=>{ d.querySelector('.g1').classList.add('hidden'); d.querySelector('.g2').classList.remove('hidden'); },900);
   if(GIFT&&GIFT.ID){ try{ localStorage.setItem('mm_gift_'+GIFT.ID,'1'); }catch(e){} }
-  if(GIFT&&GIFT.ID) window._hangP=(GIFT.leader?api('leaderOpen',{i:GIFT.LI},false):api('xmasOpen',{key:GIFT.ID},false)).catch(()=>null); }
+  if(GIFT&&GIFT.ID&&!window._hangP) window._hangP=(GIFT.leader?api('leaderOpen',{i:GIFT.LI},false):api('xmasOpen',{key:GIFT.ID},false)).catch(()=>null); }
 async function giftHang(b){
   const hang=()=>GIFT.leader?api('leaderOpen',{i:GIFT.LI},false):api('xmasOpen',{key:GIFT.ID},false);
   let tree=await run(b, ()=>(window._hangP||hang())).catch(()=>null); window._hangP=null;
@@ -1959,7 +1958,7 @@ async function viewGift(id){
   $('#hdrSub').textContent='Christmas gift'; $('#main').innerHTML='<div class="empty">🎁 Getting your gift…</div>';
   let cached=null; try{ cached=JSON.parse(localStorage.getItem('mm_giftc_'+id)||'null'); }catch(e){}
   giftShow(cached||{ID:id,pending:true}); if(cached) $('#main').innerHTML=xmasTreeCard(cached.tree,{meId:cached.ID});
-  window._giftP=api('gift',{key:id},false).then(g=>{ const wasOpen=$('#giftOv')&&$('#giftOv').classList.contains('opened'); GIFT=Object.assign(g,{}); try{ localStorage.setItem('mm_giftc_'+id, JSON.stringify(g)); }catch(e){}
+  window._giftP=api('gift',{key:id,hang:true},false).then(g=>{ if(g.hung) window._hangP=Promise.resolve(g.tree); const wasOpen=$('#giftOv')&&$('#giftOv').classList.contains('opened'); GIFT=Object.assign(g,{}); try{ localStorage.setItem('mm_giftc_'+id, JSON.stringify(g)); }catch(e){}
     const t=$('#giftOv .gt'); if(t&&!wasOpen) t.textContent='🎁 '+(g.Name||'').split(' ')[0]+', you have a Christmas gift';
     if(!$('.gift.opened .g2 .xcard')) $('#main').innerHTML=xmasTreeCard(g.tree,{meId:g.ID}); return g; });
   try{ await window._giftP; }
@@ -1984,7 +1983,8 @@ function whoAmI(cb, force){ const me=myLeader(); if(me&&!force){ cb&&cb(me); ret
 async function viewLeaderGift(i){ const l=LEADERS[i]||LEADERS[0]; $('#hdrSub').textContent='Christmas gift'; $('#main').innerHTML='<div class="empty">🎁 Getting your gift…</div>';
   const LMSG='Thank you for serving and leading Marathon this year. May the Child of Bethlehem fill your heart and your service with His joy and peace. 🙏';
   giftShow({ID:'L'+i,leader:true,LI:i,Name:l.full,First:l.short,pending:true});
-  window._giftP=Promise.all([api('publicMissions',{},false).catch(()=>({})), api('leaderGift',{i},false).catch(()=>({}))]).then(([pub,lg])=>{ const tree=pub.xmas||{on:[],total:0}; autoServerUpdate(pub.backendV);
+  window._giftP=api('leaderGift',{i,hang:true},false).catch(()=>({})).then(async lg=>{ let tree=lg.tree; if(lg.hung) window._hangP=Promise.resolve(lg.tree);
+    if(!tree){ const pub=await api('publicMissions',{},false).catch(()=>({})); tree=pub.xmas; autoServerUpdate(pub.backendV); } tree=tree||{on:[],total:0};
     GIFT={ID:'L'+i,leader:true,LI:i,Name:l.full,First:l.short,msg:lg.msg||LMSG,tree}; $('#main').innerHTML=xmasTreeCard(tree,{big:true}); return GIFT; });
 }
 function leaderGiftUrl(i){ return baseUrl()+'?lgift='+i; }
