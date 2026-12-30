@@ -351,7 +351,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-29zf';
+const APP_V = '2026-12-30a';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1853,7 +1853,7 @@ function xmasTreeSvg(tree, meId, big){
   xmasNames(tree);
   const drop=DROP_ME; DROP_ME=false;
   const on=(tree&&tree.on)||[]; const slots=[];
-  for(let r=0;r<10;r++){ const y=96+r*36, hw=22+r*16, n=r+2; for(let k=0;k<n;k++) slots.push([180-hw+(2*hw*k/(n-1)), y+((k%2)?7:0)]); }
+  for(let r=0;r<10;r++){ const y=92+r*33, hw=22+r*16, n=r+2; for(let k=0;k<n;k++) slots.push([180-hw+(2*hw*k/(n-1)), y+((k%2)?7:0)]); }
   // spread names over the whole tree (not top-down)
   const order=slots.map((_,i)=>i).sort((a,b)=>((a*37)%slots.length)-((b*37)%slots.length));
   const defs=ORN_C.map((c,i)=>`<radialGradient id="og${i}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".75"/></radialGradient>`).join('');
@@ -1867,13 +1867,13 @@ function xmasTreeSvg(tree, meId, big){
       :`<circle cx="${x}" cy="${y}" r="${R}" fill="url(#og${ci})" stroke="${me?'#fff':'rgba(0,0,0,.15)'}" stroke-width="${me?3:1}"/>
       <path d="M${x-R*.7} ${y+R*.15} Q${x} ${y+R*.45} ${x+R*.7} ${y+R*.15}" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none"/>`}
       ${me||big||!p.Photo?`<text x="${x}" y="${y+R+(me?15:11)}" text-anchor="middle" font-size="${me?13:9}" font-weight="800" fill="#fff" stroke="#14532d" stroke-width="3" paint-order="stroke">${esc(p.Name)}</text>`:''}</g></g>`; }).join('');
-  const lights=Array.from({length:26},(_,i)=>{ const r=i%10, y=104+r*36, hw=22+r*16; const x=180+(i%2?1:-1)*hw*.85; return `<circle class="lt" style="--d:${(i%6)*.25}s" cx="${x}" cy="${y}" r="2.4" fill="${['#fde047','#fca5a5','#93c5fd'][i%3]}"/>`; }).join('');
+  const lights=Array.from({length:26},(_,i)=>{ const r=i%10, y=100+r*33, hw=22+r*16; const x=180+(i%2?1:-1)*hw*.85; return `<circle class="lt" style="--d:${(i%6)*.25}s" cx="${x}" cy="${y}" r="2.4" fill="${['#fde047','#fca5a5','#93c5fd'][i%3]}"/>`; }).join('');
   return `<svg viewBox="0 0 360 500" class="xtree" aria-label="Christmas tree"><defs>${defs}</defs>
     <rect x="164" y="430" width="32" height="40" rx="4" fill="#7c2d12"/>
     ${[0,1,2,3].map(i=>{ const top=50+i*92, w=70+i*48; return `<path d="M180 ${top} L${180+w} ${top+130} L${180-w} ${top+130}Z" fill="${['#16a34a','#15803d','#166534','#14532d'][i]}"/>`; }).join('')}
+    ${XGIFTS}
     ${lights}${orn}
     <path class="tstar" d="M180 16 l8 17 18 2 -13 12 4 18 -17 -9 -17 9 4 -18 -13 -12 18 -2z" fill="#facc15" stroke="#fff7"/>
-    ${XGIFTS}
   </svg>`;
 }
 function xmasTreeCard(tree, opts={}){
