@@ -11,12 +11,12 @@
  ****************************************************************/
 
 const ADMIN_CODE = 'CHANGE-ME';   // leaders' access code
-const BACKEND_V = '2026-12-29g';   // bump on every backend change — the app updates the server by itself
+const BACKEND_V = '2026-12-31a';   // bump on every backend change — the app updates the server by itself
 
 const SHEETS = {
   Members:    ['ID','Name','Phone','Teams','Role','Church','JoinDate','Status','Notes','CreatedAt','Email','Photo'],
   Teams:      ['Name','Color','Lead','CreatedAt'],
-  Sessions:   ['ID','Type','Title','Date','StartTime','MissionID','Notes','CreatedAt', 'Recap', 'Location', 'Image'],
+  Sessions:   ['ID','Type','Title','Date','StartTime','MissionID','Notes','CreatedAt', 'Recap', 'Location', 'Image', 'EndDate'],
   RSVP:       ['SessionID','MemberID','Status','At'],
   Attendance: ['SessionID','MemberID','Time','Status','Rating','Method','Note'],
   Missions:   ['ID','Title','Type','Eparchy','Date','EndDate','Location','SlotsNeeded','Status','Source','BookingKey','Notes','CreatedAt','EventID','CoordName','CoordPhone'],
@@ -346,6 +346,7 @@ function saveSession_(d) {
   if (d.Recap !== undefined) patch.Recap = String(d.Recap || '');
   if (d.Location !== undefined) patch.Location = String(d.Location || '');
   if (d.Image !== undefined) patch.Image = String(d.Image || '');
+  if (d.EndDate !== undefined) patch.EndDate = (d.EndDate && String(d.EndDate) > String(d.Date)) ? String(d.EndDate) : '';
   const isOld = d.ID && readTable_('Sessions').some(s => s.ID === d.ID);
   if (!isOld) { patch.ID = nextId_('Sessions', 'S-', 4); patch.CreatedAt = now_(); }
   if (d.image) { const old = isOld ? readTable_('Sessions').filter(s => s.ID === d.ID)[0].Image : ''; patch.Image = saveImage_(d.image, 'event-' + (d.ID || patch.ID)); if (old) trashFile_(old); }
@@ -455,9 +456,9 @@ function publicMissions_() {
   const plan = { title: st.PLAN_TITLE || '', note: st.PLAN_NOTE || '',
     items: readTable_('Plan').filter(x => x.Title).sort((a, b) => (a.Date || '9') < (b.Date || '9') ? -1 : 1).map(x => ({ Title: x.Title, Date: x.Date, Details: x.Details, Team: x.Team })) };
   const going = {}; readTable_('RSVP').forEach(r => { if (r.Status === 'Going') going[r.SessionID] = (going[r.SessionID] || 0) + 1; });
-  const events = readTable_('Sessions').filter(x => x.Type === 'Event' && x.Date && x.Date >= t)
+  const events = readTable_('Sessions').filter(x => x.Type === 'Event' && x.Date && (x.EndDate || x.Date) >= t)
     .sort((a, b) => (a.Date + (a.StartTime || '')) < (b.Date + (b.StartTime || '')) ? -1 : 1)
-    .map(x => ({ ID: x.ID, Title: x.Title, Date: x.Date, StartTime: x.StartTime, Location: x.Location || '', Notes: x.Notes || '', Image: x.Image || '', Going: going[x.ID] || 0 }));
+    .map(x => ({ ID: x.ID, Title: x.Title, Date: x.Date, EndDate: x.EndDate || '', StartTime: x.StartTime, Location: x.Location || '', Notes: x.Notes || '', Image: x.Image || '', Going: going[x.ID] || 0 }));
   return { missions, teams: readTable_('Teams').map(x => x.Name), serviceName: st.SERVICE_NAME, announcements: activeAnnouncements_(), plan: plan, events: events, xmas: xmasTree_(), xmasMsg: st.XMAS_MSG || '', backendV: BACKEND_V };
 }
 function lookupMember_(d) {
