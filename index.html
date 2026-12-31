@@ -351,7 +351,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-31c';
+const APP_V = '2026-12-31d';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -1555,6 +1555,7 @@ function vEvents(){
       ${isPast?'':`<button class="btn sm ok" onclick="evQueue('${e.ID}')">📲 Send one by one</button><button class="btn sm ghost" onclick="evGroup('${e.ID}')">📣 Group</button>`}
       <button class="btn sm accent" onclick="go('session',{sessionId:'${e.ID}'});openScanner()">▣ Check-in</button>
       <button class="btn sm ghost" onclick="evGoing('${e.ID}')">✋ Who's coming</button>
+      ${isPast?'':`<button class="btn sm ghost" onclick="evNotBooked('${e.ID}')">🙋 Not booked yet (${S.members.filter(m=>m.Status!=='Inactive').length-going(e.ID)})</button>`}
       <button class="btn sm ghost" onclick="go('session',{sessionId:'${e.ID}'})">Attendance</button>
       <button class="btn sm ghost" onclick="eventForm('${e.ID}')">Edit</button></div></div>`;
   return `<div class="row between"><h2>Events</h2><button class="btn accent" onclick="eventForm()">+ New event</button></div>
@@ -1588,6 +1589,18 @@ async function saveEvent(id, f){
   S.sessions=S.sessions.filter(x=>x.ID!==r.ID).concat([r]); saveCache(); closeModal(); toast('Saved ✓','ok'); render();
   if(!id && (r.EndDate||r.Date)>=todayStr()) modal(`${mhead('Event saved ✓')}<p>Servants see it on their page. Send it to them now?</p><button class="btn ok block big" onclick="evQueue('${r.ID}')">📲 Send one by one</button><button class="btn ghost block mt8" onclick="closeModal();evGroup('${r.ID}')">📣 Send to a WhatsApp group</button><button class="btn ghost block mt8" onclick="closeModal()">Later</button>`);
 }
+function evNotBooked(id){
+  const e=S.sessions.find(x=>x.ID===id); const yes=new Set((S.rsvp||[]).filter(r=>r.SessionID===id&&r.Status==='Going').map(r=>r.MemberID));
+  const l=S.members.filter(m=>m.Status!=='Inactive'&&!yes.has(m.ID)).sort((a,b)=>a.Name.localeCompare(b.Name));
+  window._nbList=l; window._nbEv=id;
+  modal(`${mhead('🙋 Not booked yet · '+esc(e.Title||''))}<div class="sub">${l.length} servants haven't tapped “✋ I'm coming” yet</div>
+    ${l.length?`<button class="btn ok block big mt12" onclick="evNotBookedSend()">📲 Remind them one by one</button>`:''}
+    <div class="list mt12">${l.map(m=>`<div class="it" style="cursor:default">${avatar(m)}<div class="grow"><div class="nm">${esc(m.Name)}</div><div class="sub">${esc(m.Phone||'no phone')}${m.Teams?' · '+esc(m.Teams):''}</div></div>${m.Phone?`<a class="btn sm ok" target="_blank" href="${waLink(m.Phone,evRemindMsg(e,m))}">WhatsApp</a>`:''}</div>`).join('')||'<div class="empty">Everyone booked 🎉</div>'}</div>
+    ${l.length?`<button class="btn ghost block mt12" onclick='copyText(${JSON.stringify(`${e.Title||'Event'} — not booked yet (${l.length}):\n`+l.map((m,i)=>`${i+1}. ${m.Name}${m.Phone?' – '+m.Phone:''}`).join('\n')).replace(/'/g,"&#39;")})'>📋 Copy the list</button>`:''}`);
+}
+function evRemindMsg(e,m){ return `Hi ${(m.Name||'').split(' ')[0]} 👋\n📅 ${e.Title||'Event'}\n🗓 ${evWhen(e)}\nإنت جاي معانا؟ 🙏\nدوس «✋ I'm coming» من البروفايل بتاعك 👇\n${joinUrl()}`; }
+function evNotBookedSend(){ const e=S.sessions.find(x=>x.ID===window._nbEv); const l=(window._nbList||[]).filter(m=>m.Phone);
+  startQueue('🙋 Not booked · '+(e.Title||'Event'),'evnb_'+e.ID+'_'+todayStr(), l.map(m=>({id:m.ID,name:m.Name,phone:m.Phone,msg:evRemindMsg(e,m)}))); }
 function evGoing(id){
   const e=S.sessions.find(x=>x.ID===id), ids=(S.rsvp||[]).filter(r=>r.SessionID===id&&r.Status==='Going').map(r=>r.MemberID);
   const came=new Set(S.attendance.filter(a=>a.SessionID===id).map(a=>a.MemberID));
