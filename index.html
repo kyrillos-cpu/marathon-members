@@ -351,7 +351,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2026-12-30a';
+const APP_V = '2026-12-31b';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -2017,6 +2017,7 @@ function xmasAdmin(){
     <button class="btn sm ghost mt8" onclick="xmasSaveMsg(this)">Save words</button></div>
     <button class="btn block big xbtn mt12" onclick="xmasSendGifts()">🎁 Send the gift to every servant (one by one)</button>
     <button class="btn block mt8 gsave" onclick="xmasCards()">💌 Personal message + picture card</button>
+    <button class="btn block mt8 gsave" onclick="xmasPng(this)">📥 Download the tree as a picture (PNG)</button>
     <button class="btn block mt8 gsave" onclick="xmasLeaders()">⭐ Send the gift to the leaders</button>
     ${left.length?`<button class="btn block mt8 gsave" onclick="xmasRemind()">🔔 Remind the ${left.length} not on the tree yet</button>`:'<div class="xme">🎉 Everyone is on the tree!</div>'}`});
 }
@@ -2099,6 +2100,40 @@ function leadMsg(i){ const t=PTEAM[i]; if(!t) return; window._lt=i;
     <button class="btn ok block big mt12" onclick="leadGo()">📲 Start sending</button>`); }
 function leadGo(){ const t=PTEAM[window._lt], txt=$('#ldTxt').value.trim(); if(!txt){ toast('Write the message first','err'); return; } const hi=$('#ldHi').checked;
   startQueue('Message to '+t.team, 'lead_'+t.team+'_'+Date.now(), t.members.filter(x=>!x.me).map(x=>({id:x.ID,name:x.Name,phone:x.Phone,msg:(hi?`Hi ${(x.Name||'').split(' ')[0]} 👋\n`:'')+txt}))); }
+/* ---- Download the whole tree as one picture (for the WhatsApp group) ---- */
+function blobToDataUrl(b){ return new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(b); }); }
+function loadImg(src){ return new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=src; }); }
+async function xmasPng(b){
+  const old=b&&b.innerHTML; if(b){ b.disabled=true; b.innerHTML='⏳ Making the picture… (photos take a moment)'; }
+  try{
+    try{ S=await api('bootstrap'); saveCache(); }catch(e){}
+    const tree=S.xmas||{on:[],total:0};
+    let svg=xmasTreeSvg(tree,null,true).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1500" font-family="Arial, Helvetica, sans-serif" ').replace(/font-size="9"/g,'font-size="7.5"');
+    // photos: Drive pictures → embedded data, so the picture can be saved
+    const ids=[...new Set([...svg.matchAll(/thumbnail\?id=([^&"]+)/g)].map(m=>decodeURIComponent(m[1])))];
+    const data={}; await Promise.all(ids.map(async id=>{ try{ data[id]=await blobToDataUrl(await photoFile(id)); }catch(e){} }));
+    svg=svg.replace(/<foreignObject x="([\d.\-]+)" y="([\d.\-]+)" width="([\d.\-]+)" height="([\d.\-]+)"><img src="[^"]*thumbnail\?id=([^&"]+)[^>]*><\/foreignObject>/g,(m,x,y,w,h,id)=>{ const u=data[decodeURIComponent(id)]; if(!u) return '';
+      const cx=+x+ +w/2, cy=+y+ +h/2, r=+w/2; const cid='pc'+Math.random().toString(36).slice(2,8);
+      return `<clipPath id="${cid}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/>`; });
+    const W=1080,H=1920, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+    try{ const bg=await loadImg('xmas-bg.jpg?v=2'); const s=Math.max(W/bg.width,H/bg.height); x.drawImage(bg,(W-bg.width*s)/2,0,bg.width*s,bg.height*s); }catch(e){ x.fillStyle='#7f1d1d'; x.fillRect(0,0,W,H); }
+    const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(153,27,27,.6)'); g.addColorStop(.6,'rgba(91,14,24,.74)'); g.addColorStop(1,'rgba(60,8,16,.92)'); x.fillStyle=g; x.fillRect(0,0,W,H);
+    x.textAlign='center'; x.fillStyle='#fff'; x.font='800 70px Cairo, sans-serif'; x.shadowColor='rgba(0,0,0,.5)'; x.shadowBlur=12;
+    x.fillText('Marathon Christmas Tree',W/2,120); x.font='700 40px Cairo, sans-serif'; x.fillStyle='#fde047'; x.fillText('Merry Christmas & Happy New Year 2027 ✨',W/2,185);
+    const img=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)); x.shadowBlur=0; x.drawImage(img,0,230,W,1500);
+    x.fillStyle='#fff'; x.font='700 36px Cairo, sans-serif'; x.fillText(`🎄 ${(tree.on||[]).length} servants on our tree`,W/2,1800);
+    x.font='600 30px Cairo, sans-serif'; x.fillStyle='rgba(255,255,255,.85)'; x.direction='rtl'; x.fillText('«كللت السنة بجودك» — مزمور ٦٥: ١١',W/2,1860); x.direction='ltr';
+    const blob=await new Promise(r=>c.toBlob(r,'image/png')); const f=new File([blob],'Marathon_Christmas_Tree.png',{type:'image/png'});
+    window._treeFile=f;
+    modal(`${mhead('🎄 The tree picture is ready')}<img src="${URL.createObjectURL(f)}" style="width:100%;border-radius:12px">
+      <button class="btn ok block big mt12" onclick="xmasPngShare()">📲 Share on WhatsApp</button>
+      <a class="btn ghost block mt8" href="${URL.createObjectURL(f)}" download="Marathon_Christmas_Tree.png">📥 Save to the phone</a>`);
+  }catch(e){ toast('Could not make the picture: '+e.message,'err'); }
+  finally{ if(b){ b.disabled=false; b.innerHTML=old; } }
+}
+async function xmasPngShare(){ const f=window._treeFile; if(!f) return;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f], text:'🎄 Marathon Christmas Tree — Merry Christmas & Happy New Year 2027 ✨'}); }catch(e){} return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; a.click(); }
 function renderJoin(){
   const mine={}; (ME.signups||[]).forEach(s=>mine[s.MissionID]=s);
   const tabs=[['missions','⚑','Missions'],['team','👥','My team'],['library','📚','Library']].concat(ME.IsApprover?[['appr','✅','Approvals']]:[]).concat(ME.IsAnnouncer?[['post','📣','Post']]:[]);
