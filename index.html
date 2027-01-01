@@ -351,7 +351,7 @@ body,body *{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-s
 
 <script>
 /* =================== CORE =================== */
-const APP_V = '2027-01-01a';
+const APP_V = '2027-01-01b';
 // get the newest app right away (GitHub keeps old pages in the phone cache for ~10 minutes)
 async function checkAppUpdate(){
   try{ const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();
@@ -695,11 +695,28 @@ async function saveRecap(sid, btn){
   const r=await run(btn, ()=>api('saveSession', d)); if(r===undefined) return;
   s.Recap=txt; if(r&&r.Recap!==undefined) s.Recap=r.Recap; saveCache(); toast('Recap saved ✓','ok'); render();
 }
+/* Follow-up messages change every time: a servant's 1st absence gets message 1, the next absence message 2, … */
+const MISSED_MSGS=[
+  f=>[`Hi ${f} 👋 we missed you at the Sunday meeting 🙏 hope you're doing well.`, `See you next Sunday! 🤍`],
+  f=>[`Hey ${f} 🌟 the meeting wasn't the same without you on Sunday! Is everything okay?`, `Can't wait to see you next week 🙏`],
+  f=>[`${f}, we kept your seat warm on Sunday 🪑😊 we really missed you.`, `Hope to see you this Sunday 🤍`],
+  f=>[`Hi ${f} 🙏 just checking on you — we noticed you weren't with us on Sunday. We're praying for you.`, `Let us know if there's anything we can do 💛`],
+  f=>[`${f}! 👋 Marathon missed one of its runners on Sunday 🏃‍♂️ we hope you're well.`, `Run with us next Sunday? 🤍`],
+  f=>[`Hi ${f} 💛 you were in our thoughts on Sunday. The team isn't complete without you.`, `See you soon, God bless you 🙏`],
+  f=>[`Dear ${f} 🌿 we missed your presence at the Sunday meeting. Hope your week is going great!`, `We're waiting for you next Sunday 🤍`],
+  f=>[`${f}, a quick hello from Marathon 👋 we missed you on Sunday and wanted to say we care about you.`, `Take care and see you soon 🙏`]
+];
+function missedCount(m, sess){ // how many earlier Sunday meetings this servant missed (since joining)
+  const came=new Set(S.attendance.filter(a=>!a.Status||a.Status==='Present'||a.Status==='Late'||a.Status==='Excused').map(a=>a.SessionID+'|'+a.MemberID));
+  const j=String(m.JoinDate||'').slice(0,10);
+  return S.sessions.filter(x=>x.Type==='Sunday Meeting'&&x.Date&&x.Date<sess.Date&&x.Date>=j&&!came.has(x.ID+'|'+m.ID)).length;
+}
 function missedMsg(m, sess){
   const f=(m.Name||'').split(' ')[0];
-  let t=`Hi ${f} 👋 we missed you at the Sunday meeting 🙏 hope you're doing well.`;
+  const [a,b]=MISSED_MSGS[(sess?missedCount(m,sess):0)%MISSED_MSGS.length](f);
+  let t=a;
   if(sess&&sess.Recap) t+=`\n\n📝 What happened on ${fmtD(sess.Date,false)}:\n${sess.Recap}`;
-  return t+`\n\nSee you next Sunday! 🤍`;
+  return t+`\n\n`+b;
 }
 
 /* =================== ABSENT (latest Sunday meeting) =================== */
